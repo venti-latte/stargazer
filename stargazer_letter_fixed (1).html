@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lilium 'Stargazer' — ASCII Botanical Nocturne</title>
+  <style>
+    :root {
+      --bg-void: #030407;
+      --hud-bg: rgba(7, 10, 16, 0.72);
+      --hud-border: rgba(235, 210, 228, 0.16);
+      --hud-glow: rgba(255, 130, 195, 0.35);
+      --text-main: #f6eef3;
+      --text-dim: #9c8f99;
+      --accent-rose: #ff77bc;
+      --accent-gold: #ffbe44;
+      --font-mono: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: auto; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fullscreen Theatrical Canvas */
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100svh;
+      min-height: 520px;
+      overflow: hidden;
+      cursor: grab;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 83%, rgba(30, 42, 68, 0.26) 0%, rgba(10, 15, 28, 0.12) 30%, transparent 61%),
+        radial-gradient(ellipse at 50% 39%, rgba(44, 34, 58, 0.34) 0%, rgba(13, 17, 29, 0.45) 34%, transparent 68%),
+        radial-gradient(circle at 50% 44%, #090d16 0%, #030407 82%);
+    }
+
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    canvas#asciiCanvas {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle CRT Scanlines & Optical Vignette */
+    .crt-scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background:
+        linear-gradient(rgba(16, 18, 22, 0) 50%, rgba(0, 0, 0, 0.13) 50%),
+        radial-gradient(circle at 50% 46%, transparent 54%, rgba(1, 2, 5, 0.72) 100%);
+      background-size: 100% 4px, 100% 100%;
+    }
+
+    .ambient-aura {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 19;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 154, 211, 0.095), transparent 46%),
+        radial-gradient(ellipse at 50% 68%, rgba(109, 137, 204, 0.075), transparent 58%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.018), transparent 72%);
+      mix-blend-mode: screen;
+      animation: auraBreath 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraBreath {
+      0% { opacity: 0.55; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* Minimalist Top-Left Telemetry Pill */
+    .top-telemetry {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--hud-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--hud-border);
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .top-telemetry .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+      box-shadow: 0 0 10px var(--accent-rose), 0 0 18px var(--accent-rose);
+      animation: pulseDot 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.7; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+
+    .top-telemetry strong {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    /* Corner HUD Toggle Button */
+    .hud-toggle {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 35;
+      background: var(--hud-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-main);
+      border: 1px solid var(--hud-border);
+      border-radius: 2px;
+      padding: 7px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hud-toggle:hover {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 14px var(--hud-glow);
+    }
+
+    /* Minimalist Bottom-Right / Bottom-Center Phosphor Glass HUD */
+    .hud-dock {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 30;
+      width: min(460px, calc(100vw - 32px));
+      padding: 12px 14px;
+      background: var(--hud-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--hud-border);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), inset 0 0 20px rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .hud-hidden .hud-dock,
+    .hud-hidden .top-telemetry,
+    .hud-hidden .hud-toggle {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+
+    .hud-hidden .top-telemetry,
+    .hud-hidden .hud-toggle {
+      transform: translateY(-10px);
+    }
+
+    .scrubber-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+    }
+
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent-rose);
+      box-shadow: 0 0 10px var(--accent-rose);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent-rose);
+      box-shadow: 0 0 10px var(--accent-rose);
+      cursor: pointer;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button.hud-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    button.hud-btn:hover {
+      border-color: var(--accent-rose);
+      background: rgba(255, 119, 188, 0.12);
+      box-shadow: 0 0 12px rgba(255, 119, 188, 0.25);
+    }
+
+    button.hud-btn.active {
+      border-color: var(--accent-rose);
+      background: rgba(255, 119, 188, 0.18);
+      color: #ffadd6;
+    }
+
+    .hud-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(180, 165, 176, 0.65);
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 600px) {
+      .top-telemetry {
+        top: 10px;
+        left: 10px;
+        font-size: 10px;
+        padding: 6px 10px;
+      }
+      .hud-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 6px 9px;
+      }
+      .hud-dock {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+      }
+    }
+
+
+    /* Cinematic story entrance and the letter beneath the botanical stage. */
+    .scroll-cue {
+      position: absolute;
+      z-index: 25;
+      left: 50%;
+      bottom: clamp(22px, 5vh, 54px);
+      transform: translate(-50%, 12px);
+      border: 1px solid rgba(238, 213, 231, 0.23);
+      border-radius: 2px;
+      padding: 10px 17px;
+      color: rgba(249, 235, 246, 0.82);
+      background: rgba(8, 8, 15, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font: 10px/1.2 var(--font-mono);
+      letter-spacing: 0.19em;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease, transform 1.2s ease, border-color 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .scroll-cue:hover {
+      border-color: rgba(255, 166, 211, 0.65);
+      transform: translate(-50%, 0);
+    }
+
+    .story-started .scroll-cue {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+      transition-delay: 2.4s;
+    }
+
+    #storyGate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(40, 29, 54, 0.48), rgba(3, 4, 7, 0.88) 66%),
+        rgba(2, 3, 6, 0.76);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 1.15s ease, visibility 1.15s ease;
+    }
+
+    #storyGate.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .story-card {
+      position: relative;
+      width: min(560px, 100%);
+      padding: clamp(30px, 5vw, 50px) clamp(22px, 5vw, 52px);
+      text-align: center;
+      border: 1px solid rgba(255, 151, 204, 0.34);
+      border-radius: 3px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px),
+        linear-gradient(145deg, rgba(13, 12, 22, 0.97), rgba(5, 7, 13, 0.96));
+      background-size: 4px 4px, 4px 4px, auto;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), inset 0 0 0 4px rgba(255, 255, 255, 0.012), 0 0 34px rgba(255, 119, 188, 0.075);
+      animation: cardArrive 1.5s steps(18, end) both;
+    }
+    .story-card::before,
+    .story-card::after {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      height: 1px;
+      content: '';
+      background: repeating-linear-gradient(90deg, rgba(255, 153, 206, 0.48) 0 7px, transparent 7px 11px);
+      pointer-events: none;
+    }
+    .story-card::before { top: 12px; }
+    .story-card::after { bottom: 12px; }
+
+    @keyframes cardArrive {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .story-kicker {
+      margin-bottom: 24px;
+      color: rgba(255, 166, 211, 0.76);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-shadow: 0 0 9px rgba(255, 119, 188, 0.22);
+    }
+    .story-kicker::before { content: '[ '; color: rgba(255, 166, 211, 0.48); }
+    .story-kicker::after { content: ' ]'; color: rgba(255, 166, 211, 0.48); }
+
+    .story-prompt {
+      color: #f6edf3;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 2vw, 18px);
+      font-weight: 500;
+      line-height: 1.9;
+      letter-spacing: 0.075em;
+      text-shadow: 0 0 9px rgba(255, 191, 222, 0.18), 2px 0 rgba(255, 119, 188, 0.055);
+      text-wrap: balance;
+    }
+    .story-prompt::before {
+      content: '> ';
+      color: var(--accent-rose);
+      text-shadow: 0 0 10px var(--hud-glow);
+    }
+
+    .story-options {
+      display: grid;
+      gap: 10px;
+      width: min(260px, 100%);
+      margin: 32px auto 0;
+    }
+
+    .story-option {
+      width: 100%;
+      padding: 13px 17px;
+      border: 1px solid rgba(255, 151, 204, 0.32);
+      border-radius: 2px;
+      color: #f9eaf2;
+      background: linear-gradient(90deg, rgba(255, 123, 188, 0.13), rgba(255, 123, 188, 0.035));
+      font: 11px/1.5 var(--font-mono);
+      letter-spacing: 0.11em;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.18s steps(4, end), border-color 0.18s steps(4, end), box-shadow 0.18s ease, transform 0.18s steps(4, end);
+    }
+
+    .story-option:hover,
+    .story-option:focus-visible {
+      outline: none;
+      transform: translateY(-2px);
+      border-color: rgba(255, 166, 211, 0.78);
+      background: rgba(255, 123, 188, 0.15);
+      box-shadow: 0 0 24px rgba(255, 119, 188, 0.12);
+    }
+
+    .story-option .choice-number {
+      display: inline-block;
+      margin-right: 13px;
+      color: #ff9ccc;
+    }
+
+    .story-instruction {
+      margin-top: 21px;
+      color: rgba(183, 168, 183, 0.58);
+      font-size: 9px;
+      letter-spacing: 0.13em;
+    }
+
+    #letterSection {
+      position: relative;
+      z-index: 1;
+      min-height: 120vh;
+      padding: clamp(64px, 9vw, 112px) 24px clamp(240px, 42vh, 480px);
+      overflow: visible;
+      opacity: 1;
+      background:
+        radial-gradient(ellipse at 50% 8%, rgba(139, 91, 150, 0.19), transparent 43%),
+        radial-gradient(ellipse at 50% 58%, rgba(61, 48, 83, 0.10), transparent 65%),
+        linear-gradient(180deg, #05060b 0%, #090911 42%, #040509 100%);
+      transition: background-color 1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #letterSection.is-dragging { cursor: grabbing; }
+    #letterSection.is-dragging * { cursor: grabbing !important; }
+
+    #letterSection,
+    #letterSection * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none;
+    }
+
+    #letterSection {
+      isolation: isolate;
+      background-size: 150% 150%, 150% 150%, 100% 100%;
+      animation: letterAtmosphere 18s ease-in-out infinite alternate;
+    }
+    @keyframes letterAtmosphere {
+      0% { background-position: 48% 0%, 52% 55%, 0% 0%; }
+      100% { background-position: 53% 10%, 47% 62%, 0% 0%; }
+    }
+    #letterParticles {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: .72;
+    }
+    .letter-inner { z-index: 1; }
+    .letter-inner::before {
+      content: '✧  ·  ✦  ·  ✧'; display: block; text-align: center;
+      color: rgba(224, 179, 228, .22); font: 12px var(--font-mono);
+      letter-spacing: .8em; margin: 0 0 34px;
+      text-shadow: 0 0 20px rgba(198, 150, 224, .22);
+    }
+    .letter-inner::after {
+      content: '☾  ·  ✧  ·  ☽'; display: block; text-align: center;
+      color: rgba(224, 179, 228, .2); font: 12px var(--font-mono);
+      letter-spacing: .65em; margin: 46px 0 0;
+    }
+
+    /* Scroll-scrubbed magical reveal: opacity and blur follow scroll position,
+       so reversing direction naturally reverses the effect. */
+    .js .letter-reveal {
+      opacity: var(--reveal-opacity, 0);
+      transform: translate3d(0, calc((1 - var(--reveal-opacity, 0)) * 9px), 0);
+      filter: blur(calc((1 - var(--reveal-opacity, 0)) * 3px));
+      text-shadow: 0 0 calc(var(--reveal-opacity, 0) * 24px) rgba(226, 174, 221, 0.22);
+      transition: opacity 90ms linear, filter 90ms linear, transform 90ms linear;
+      will-change: opacity, filter, transform;
+    }
+
+    #letterSection::before,
+    #letterSection::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      width: min(760px, 84vw);
+      height: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(255, 169, 211, 0.28), transparent);
+      pointer-events: none;
+    }
+
+    #letterSection::before { top: 0; }
+    #letterSection::after { bottom: 0; }
+
+    .letter-inner {
+      position: relative;
+      width: min(690px, 100%);
+      margin: 0 auto;
+      color: #eee5ee;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(17px, 1.6vw, 19px);
+      font-weight: 400;
+      line-height: 2.02;
+      letter-spacing: 0.012em;
+      text-shadow: 0 1px 24px rgba(221, 187, 217, 0.065);
+    }
+
+    .letter-ornament {
+      margin-bottom: 30px;
+      color: rgba(239, 172, 211, 0.68);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.42em;
+      text-align: center;
+    }
+
+    .letter-quote {
+      margin: 0 auto 48px;
+      max-width: 620px;
+      color: #f7eaf2;
+      font-size: clamp(21px, 2.6vw, 27px);
+      font-style: italic;
+      line-height: 1.55;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .letter-quote cite {
+      display: block;
+      margin-top: 14px;
+      color: #bbaab9;
+      font-size: 14px;
+      font-style: normal;
+      letter-spacing: 0.025em;
+    }
+
+    .letter-inner p {
+      margin: 0 0 1.45em;
+    }
+
+    .letter-ending {
+      margin-top: 2.1em !important;
+      color: #f6e7f0;
+      font-style: italic;
+    }
+
+    .letter-signoff {
+      margin-top: 2.6em !important;
+      color: #f1d9e8;
+      text-align: center;
+      line-height: 1.85;
+    }
+
+    @media (max-width: 600px) {
+      #letterSection {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+      .letter-inner {
+        font-size: 16px;
+        line-height: 1.9;
+      }
+      .letter-quote { margin-bottom: 38px; }
+      .story-instruction { letter-spacing: 0.07em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body class="hud-hidden">
+  <div id="stage">
+    <canvas id="asciiCanvas" aria-label="A three-dimensional ASCII Stargazer lily growing from a reflective pond"></canvas>
+    <button type="button" class="scroll-cue" id="scrollCue" aria-label="Scroll to read the letter">SCROLL TO READ THE LETTER ↓</button>
+  </div>
+
+  <section id="letterSection" aria-label="The letter">
+    <canvas id="letterParticles" aria-hidden="true"></canvas>
+    <article class="letter-inner" aria-label="A letter">
+      <div class="letter-ornament letter-reveal" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</div>
+      <blockquote class="letter-quote letter-reveal">
+        “For one human being to love another: that is perhaps the most difficult of all our tasks.”
+        <cite>— Rainer Maria Rilke, <em>Letters to a Young Poet</em></cite>
+      </blockquote>
+
+      <p class="letter-reveal">I have come to think of your heart as something far more intricate than the world gives it credit for. Perhaps this is because I know how much of your life you hope to devote to understanding the human body. I wonder whether, one day, you will hold a heart in your hands and understand something of the extraordinary tenderness required to keep another person alive.</p>
+
+      <p class="letter-reveal">But there is something about the heart that no textbook—or T. Christian—could ever quite teach you. You can learn its chambers, trace the course of its blood, and understand the delicate precision of its valves. You can study every rhythm it makes and every condition that threatens to interrupt it. And still, there will be a person behind every heartbeat, carrying a lifetime that no instrument can measure completely.</p>
+
+      <p class="letter-reveal">I think of that whenever I think of you. How extraordinary it is that beneath the skin, beneath everything we reveal and everything we keep to ourselves, there is this small, tireless organ, faithfully carrying us through lives we are still learning how to live. Perhaps the heart is not so much a mystery to be solved as a reminder of how much there is to care for.</p>
+
+      <p class="letter-reveal">Perhaps this is what I have been trying to understand about you. I have seen your happiness arrive like sunlight through an open window, your sadness settle like rain upon the garden, and those strange intervals in which you seem to inhabit some distant country, your body beside me while your thoughts wander beyond the horizon. I have come to know that none of these is the entirety of you. They are passing through you, as seasons pass through the earth, as blood passes through the chambers of a living heart.</p>
+
+      <p class="letter-reveal">Nietzsche wrote of loving one's fate. I think there is something of that in loving you. Your contradictions, your silences, your restless aspirations, and even the storms that leave you bowed against the earth. I would not ask you to become easier to love. I would rather learn the shape of every difficulty.</p>
+
+      <p class="letter-reveal">For what is love, if it can only endure a person in their finest hour? What is devotion, if it cannot look upon the withering and still recognise the garden? I would choose you again and again, with all your seasons intact. I would choose the same sky and clouds, knowing full well that they would not always be blue and white. And if I were made to live through every single hour of your life again, every sunny and rainy season, every brief and brilliant flowering, I do not think I would ask for a different fate.</p>
+
+      <p class="letter-reveal">Let the world have its everlasting summer, its obedient gardens and flowers that never lose their colour. I would rather spend a thousand lifetimes beneath your restless heavens, watching you become and become again, than pass a single eternity in a paradise where nothing ever changes.</p>
+
+      <p class="letter-reveal">For I have never loved you merely as you are.</p>
+
+      <p class="letter-reveal">I have loved the person you have been, the person you are, and the stranger time has not yet been introduced to me. And when that stranger comes, with unfamiliar eyes and a heart altered by the years, I hope you will let me meet them.</p>
+
+      <p class="letter-ending letter-reveal">For I have loved you all this while,<br />and I have not yet met<br />all of you.</p>
+
+    </article>
+  </section>
+
+  <div class="ambient-aura"></div>
+  <div class="crt-scanlines"></div>
+
+  <!-- Minimalist Top Telemetry -->
+  <div class="top-telemetry" id="topTelemetry">
+    <span class="dot"></span>
+    <span>LILIUM 'STARGAZER'</span>
+    <span>•</span>
+    <span id="telemetryStage"><strong>EMERGENCE</strong></span>
+    <span>•</span>
+    <span id="telemetryGrid"><strong>180×90</strong></span>
+  </div>
+
+  <!-- Corner Toggle Button -->
+  <button type="button" class="hud-toggle" id="btnToggleHud" title="Toggle Controls (H)">[ HUD: H ]</button>
+
+  <!-- Minimalist Corner HUD Dock -->
+  <aside class="hud-dock" id="hudDock">
+    <div class="scrubber-bar">
+      <span>BLOOM</span>
+      <input type="range" id="bloomScrubber" class="scrubber" min="0" max="1000" value="0" />
+      <span id="bloomPct">0%</span>
+    </div>
+
+    <div class="controls-grid">
+      <button type="button" id="btnPlayPause" class="hud-btn active">[ PAUSE ]</button>
+      <button type="button" id="btnRebloom" class="hud-btn">[ REBLOOM ]</button>
+      <button type="button" id="btnBreeze" class="hud-btn active">[ BREEZE: GENTLE ]</button>
+      <button type="button" id="btnDensity" class="hud-btn active">[ DENSITY: ULTRA-FINE ]</button>
+      <button type="button" id="btnPalette" class="hud-btn active">[ PALETTE: MOONLIT PEARL ]</button>
+    </div>
+
+    <div class="hud-hint">
+      <span>DRAG TO ORBIT • SCROLL TO ZOOM</span>
+      <span>[H] HIDE HUD</span>
+    </div>
+  </aside>
+
+  <div id="storyGate" role="dialog" aria-modal="true" aria-labelledby="storyPrompt">
+    <div class="story-card">
+      <div class="story-kicker">A QUIET ENCOUNTER</div>
+      <p class="story-prompt" id="storyPrompt">An admirer hands you a slip of paper.</p>
+      <div class="story-options">
+        <button type="button" class="story-option" id="readChoice" autofocus>
+          <span class="choice-number">1.</span>Read it.
+        </button>
+      </div>
+      <p class="story-instruction">CLICK THE OPTION OR PRESS 1</p>
+    </div>
+  </div>
+
+  <script>
+    // AUDIO SOURCES: replace either placeholder with a direct MP3 / OGG / WAV URL.
+    // Ambience SFX starts on “Read it” and loops beneath the flower scene.
+    // BGM starts only when the reader scrolls into the letter section.
+    const AMBIENCE_SFX_URL = 'PASTE_AMBIENCE_SFX_LINK_HERE';
+    const AMBIENCE_SFX_VOLUME = 0.28;
+    const BGM_URL = 'PASTE_BGM_LINK_HERE';
+    const BGM_VOLUME = 0.32;
+
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DOM & CANVAS SETUP
+      // =========================================================================
+      const stage = document.getElementById('stage');
+      const canvas = document.getElementById('asciiCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+
+      const telemetryStage = document.getElementById('telemetryStage');
+      const telemetryGrid = document.getElementById('telemetryGrid');
+      const bloomScrubber = document.getElementById('bloomScrubber');
+      const bloomPct = document.getElementById('bloomPct');
+
+      const btnToggleHud = document.getElementById('btnToggleHud');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      btnPlayPause.textContent = '[ PLAY ]';
+      btnPlayPause.classList.remove('active');
+      const btnRebloom = document.getElementById('btnRebloom');
+      const btnBreeze = document.getElementById('btnBreeze');
+      const btnDensity = document.getElementById('btnDensity');
+      const btnPalette = document.getElementById('btnPalette');
+      const storyGate = document.getElementById('storyGate');
+      const readChoice = document.getElementById('readChoice');
+      const scrollCue = document.getElementById('scrollCue');
+      document.documentElement.classList.add('js');
+      const letterSection = document.getElementById('letterSection');
+      const letterRevealTargets = Array.from(letterSection.querySelectorAll('.letter-reveal'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Block ordinary selection, copying, cutting, dragging, and the context menu
+      // over the letter. This is a presentation-level deterrent, not encryption.
+      ['copy', 'cut', 'contextmenu', 'dragstart'].forEach((eventName) => {
+        letterSection.addEventListener(eventName, (event) => event.preventDefault());
+      });
+
+      const ambienceSfx = new Audio();
+      ambienceSfx.loop = true;
+      ambienceSfx.volume = AMBIENCE_SFX_VOLUME;
+      const hasAmbienceSfx = Boolean(AMBIENCE_SFX_URL && AMBIENCE_SFX_URL !== 'PASTE_AMBIENCE_SFX_LINK_HERE');
+      if (hasAmbienceSfx) {
+        ambienceSfx.src = AMBIENCE_SFX_URL;
+        ambienceSfx.preload = 'auto';
+      }
+
+      const backgroundMusic = new Audio();
+      backgroundMusic.loop = true;
+      // Keep the BGM silent until the letter is reached; it fades up after playback begins.
+      backgroundMusic.volume = 0;
+      const BGM_FADE_IN_MS = 3600;
+      const hasBackgroundMusic = Boolean(BGM_URL && BGM_URL !== 'PASTE_BGM_LINK_HERE');
+      if (hasBackgroundMusic) {
+        backgroundMusic.src = BGM_URL;
+        backgroundMusic.preload = 'auto';
+      }
+
+      // =========================================================================
+      // 2. 24-LEVEL LUMINANCE RAMP & PALETTES
+      // =========================================================================
+      // High-precision 24-character tonal gradient from whisper-thin air to sculptural core
+      const LUMINANCE_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+      const RAMP_24 = " .'`^\",:;!i~+_-?1|/rxnuvczXYUJCLQ0OZ*#MW&8%B@$";
+      const RAMP_LEN = RAMP_24.length;
+
+      const PALETTES = [
+        {
+          name: 'MOONLIT PEARL',
+          bg: '#030407',
+          petalLight: [255, 252, 255],
+          petalShadow: [176, 186, 212],
+          petalRim: [255, 255, 255],
+          throatFlush: [255, 82, 168],
+          throatDeep: [215, 22, 108],
+          spotColor: [158, 8, 52],
+          midribGreen: [142, 218, 94],
+          stemLight: [98, 196, 128],
+          stemDark: [18, 62, 42],
+          antherCore: [195, 58, 12],
+          antherPollen: [255, 206, 68],
+          haloRGB: [190, 145, 220],
+          shaftRGB: [155, 185, 235],
+          stardustA: [255, 214, 110],
+          stardustB: [185, 225, 255]
+        },
+        {
+          name: 'ROSE QUARTZ',
+          bg: '#060306',
+          petalLight: [255, 240, 248],
+          petalShadow: [204, 152, 184],
+          petalRim: [255, 224, 242],
+          throatFlush: [255, 56, 148],
+          throatDeep: [196, 14, 88],
+          spotColor: [135, 4, 42],
+          midribGreen: [158, 212, 104],
+          stemLight: [94, 184, 124],
+          stemDark: [20, 56, 40],
+          antherCore: [205, 62, 14],
+          antherPollen: [255, 212, 82],
+          haloRGB: [255, 115, 185],
+          shaftRGB: [235, 165, 205],
+          stardustA: [255, 185, 220],
+          stardustB: [255, 215, 130]
+        },
+        {
+          name: 'PHOSPHOR',
+          bg: '#020604',
+          petalLight: [224, 255, 236],
+          petalShadow: [78, 168, 118],
+          petalRim: [240, 255, 246],
+          throatFlush: [120, 255, 178],
+          throatDeep: [42, 205, 118],
+          spotColor: [18, 130, 72],
+          midribGreen: [190, 255, 145],
+          stemLight: [82, 224, 132],
+          stemDark: [14, 68, 36],
+          antherCore: [180, 245, 95],
+          antherPollen: [245, 255, 165],
+          haloRGB: [68, 220, 135],
+          shaftRGB: [88, 210, 145],
+          stardustA: [165, 255, 195],
+          stardustB: [225, 255, 160]
+        }
+      ];
+
+      // =========================================================================
+      // 3. SIMULATION & INTERACTIVE CAMERA STATE
+      // =========================================================================
+      const BLOOM_DURATION = 48.0;
+      let simTime = 0;
+      let globalTime = 0;
+      let isPlaying = false;
+      let storyStarted = false;
+      let breezeMode = 1;       // 0 = Still, 1 = Gentle, 2 = Breezy
+      let ultraFine = true;     // true = Ultra-Fine (~210 cols), false = Fine (~145 cols)
+      let paletteIdx = 0;
+      let hudHidden = true;
+      document.body.classList.add('hud-hidden');
+
+      // Interactive 3D Orbit & Zoom — tuned for a commanding desktop framing
+      let camYaw = 0.04;
+      let camPitch = 0.14;
+      // Slightly closer cinematic framing; the flower's model proportions are unchanged.
+      let camZoom = 1.17;
+      let targetYaw = 0.04;
+      let targetPitch = 0.14;
+      let targetZoom = 1.17;
+
+      let isDragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      // Compact ASCII render buffers.
+      let cols = 200;
+      let rows = 100;
+      let cellW = 6;
+      let cellH = 11;
+      let fontSize = 10;
+      let dprScale = 1;
+
+      let zBuffer = new Float32Array(cols * rows);
+      let charBuffer = new Uint16Array(cols * rows);
+      let rBuffer = new Uint8Array(cols * rows);
+      let gBuffer = new Uint8Array(cols * rows);
+      let bBuffer = new Uint8Array(cols * rows);
+      let glowBuffer = new Uint8Array(cols * rows);
+      let gridXAspect = new Float64Array(0);
+      let gridXRay = new Float64Array(0);
+      let gridXShaft = new Float64Array(0);
+      let gridYNorm = new Float64Array(0);
+      let gridYRay = new Float64Array(0);
+      let gridYShaft = new Float64Array(0);
+
+      // Glyph lookup table & offscreen pre-rendered glyph atlas for zero-lag GPU blitting
+      const ALL_GLYPHS = Array.from(new Set((RAMP_24 + 'O*✦°+·,:~|@!♣/#' + ' ').split('')));
+      const GLYPH_TO_ID = new Map();
+      ALL_GLYPHS.forEach((ch, idx) => GLYPH_TO_ID.set(ch, idx));
+      const SPACE_ID = GLYPH_TO_ID.get(' ');
+
+      // =========================================================================
+      // 4. BIOLUMINESCENT STARDUST & POLLEN MOTES
+      // =========================================================================
+      const STARDUST_COUNT = 110;
+      const stardust = [];
+      const STAR_GLYPHS = ['✦', '°', '+', '·', '*', ':'];
+
+      function initStardust() {
+        stardust.length = 0;
+        for (let i = 0; i < STARDUST_COUNT; i++) {
+          const isPollen = i < 42;
+          const char = isPollen ? (Math.random() > 0.45 ? '°' : '·') : STAR_GLYPHS[i % STAR_GLYPHS.length];
+          stardust.push({
+            x: (Math.random() - 0.5) * 3.2,
+            y: (Math.random() - 0.5) * 3.2,
+            z: (Math.random() - 0.5) * 2.2,
+            vx: (Math.random() - 0.5) * 0.035,
+            vy: isPollen ? (0.04 + Math.random() * 0.08) : ((Math.random() - 0.5) * 0.03),
+            phase: Math.random() * Math.PI * 2,
+            freq: 1.2 + Math.random() * 2.4,
+            depth: Math.random(),
+            isPollen: isPollen,
+            char,
+            glyphId: GLYPH_TO_ID.get(char)
+          });
+        }
+      }
+      initStardust();
+
+      // =========================================================================
+      // 5. MATH & DETERMINISTIC NOISE HELPERS
+      // =========================================================================
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function clamp(v, min, max) {
+        return v < min ? min : v > max ? max : v;
+      }
+
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function hash2D(x, y) {
+        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      }
+
+      function valueNoise2D(x, y) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = hash2D(ix, iy);
+        const b = hash2D(ix + 1, iy);
+        const c = hash2D(ix, iy + 1);
+        const d = hash2D(ix + 1, iy + 1);
+        return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+      }
+
+      // Values that depend only on the mesh sampling grid are calculated once
+      // per resize / density change instead of being recomputed every frame.
+      let petalUProfile = [];
+      let petalVProfile = [];
+      let petalNoiseTables = [];
+      let petalSpotTables = [];
+      let petalRufflePrimaryTables = [];
+      let petalRuffleFineTables = [];
+
+      function rebuildPetalLookups() {
+        const uSteps = ultraFine ? 64 : 46;
+        const vSteps = ultraFine ? 24 : 17;
+        const vCount = vSteps * 2 + 1;
+
+        petalUProfile = new Array(uSteps + 1);
+        for (let iu = 0; iu <= uSteps; iu++) {
+          const u = iu / uSteps;
+          const sinU = Math.sin(u * Math.PI);
+          petalUProfile[iu] = {
+            u,
+            sinU,
+            // Keep the basal claw slim; the petal only broadens after it clears the throat.
+            clawTaper: 0.08 + 0.92 * smoothstep(0.22, 0.50, u),
+            bladeCurve: Math.pow(Math.sin(Math.pow(u, 0.72) * Math.PI), 0.62) + 0.16 * Math.pow(u, 12),
+            tipAcuminate: 1.0 - smoothstep(0.72, 1.0, u) * 0.42,
+            powU088: Math.pow(u, 0.88),
+            powU255: Math.pow(u, 2.55),
+            greenRibU: 1.0 - smoothstep(0.04, 0.42, u),
+            blushRadialU: 1.0 - smoothstep(0.10, 0.80, u),
+            blushSpineU: 1.0 - smoothstep(0.12, 0.88, u),
+            subsurfaceBase: Math.exp(-u * 2.3) * 0.28
+          };
+        }
+
+        petalVProfile = new Array(vCount);
+        for (let vi = 0; vi < vCount; vi++) {
+          const v = (vi - vSteps) / vSteps;
+          const absV = Math.abs(v);
+          const absV2 = absV * absV;
+          petalVProfile[vi] = {
+            v,
+            absV,
+            grooveBase: Math.exp(-absV2 * 44.0),
+            cupFactor: 1.0 - absV2,
+            marginFactor: Math.pow(absV, 2.15),
+            greenRibFalloff: 1.0 - smoothstep(0.0, 0.22, absV),
+            blushRadialFalloff: 1.0 - smoothstep(0.14, 0.90, absV),
+            blushSpineFalloff: 1.0 - smoothstep(0.0, 0.36, absV),
+            edgeAO: 1.0 - Math.pow(absV, 3.2) * 0.22,
+            subsurfaceFactor: 1.0 - absV * 0.5,
+            spotVFactor: 1.0 - absV * 1.35
+          };
+        }
+
+        petalNoiseTables = new Array(6);
+        petalSpotTables = new Array(6);
+        petalRufflePrimaryTables = new Array(6);
+        petalRuffleFineTables = new Array(6);
+        for (let pIdx = 0; pIdx < 6; pIdx++) {
+          const noise = new Float64Array((uSteps + 1) * vCount);
+          const spots = new Float64Array((uSteps + 1) * vCount);
+          const rufflePrimary = new Float64Array(uSteps + 1);
+          const ruffleFine = new Float64Array(uSteps + 1);
+          for (let iu = 0; iu <= uSteps; iu++) {
+            const u = petalUProfile[iu].u;
+            const su = (u * 32) | 0;
+            rufflePrimary[iu] = Math.sin(u * 13.5 + pIdx * 1.9) * 0.018;
+            ruffleFine[iu] = Math.sin(u * 28.0 - pIdx * 2.3) * 0.006;
+            for (let vi = 0; vi < vCount; vi++) {
+              const vp = petalVProfile[vi];
+              const sampleIndex = iu * vCount + vi;
+              noise[sampleIndex] = valueNoise2D(u * 9.0 + pIdx * 3.1, vp.v * 7.0);
+              if (u > 0.14 && u < 0.66 && vp.absV < 0.58) {
+                const sv = ((vp.v + 1) * 18) | 0;
+                spots[sampleIndex] = hash2D(su + pIdx * 19, sv + pIdx * 37);
+              }
+            }
+          }
+          petalNoiseTables[pIdx] = noise;
+          petalSpotTables[pIdx] = spots;
+          petalRufflePrimaryTables[pIdx] = rufflePrimary;
+          petalRuffleFineTables[pIdx] = ruffleFine;
+        }
+      }
+
+      function rotateX(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: p.x, y: p.y * c - p.z * s, z: p.y * s + p.z * c };
+      }
+
+      function rotateY(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: p.x * c + p.z * s, y: p.y, z: -p.x * s + p.z * c };
+      }
+
+      function rotateZ(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: p.x * c - p.y * s, y: p.x * s + p.y * c, z: p.z };
+      }
+
+      // =========================================================================
+      // 6. RESPONSIVE ULTRA-DENSE GRID ALLOCATION
+      // =========================================================================
+      function resizeGrid() {
+        // Cap DPR at 1.5 for crisp desktop sharpness with 45% fewer pixels than 2x Retina
+        dprScale = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 800);
+
+        canvas.width = Math.floor(w * dprScale);
+        canvas.height = Math.floor(h * dprScale);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+        // Balanced desktop column density for crisp ASCII legibility & 60fps throughput
+        const baseCols = ultraFine
+          ? (w < 640 ? 152 : w < 1280 ? 210 : 252)
+          : (w < 640 ? 112 : w < 1280 ? 154 : 180);
+
+        cellW = Math.max(1, w / baseCols);
+        cellH = Math.max(6.5, cellW * 1.82);
+        cols = Math.max(96, Math.min(360, Math.floor(w / cellW)));
+        rows = Math.max(48, Math.min(220, Math.floor(h / cellH)));
+
+        cellW = w / cols;
+        cellH = h / rows;
+        fontSize = Math.max(7, cellH * 0.96);
+
+        const total = Math.max(1, Math.floor(cols * rows));
+        zBuffer = new Float32Array(total);
+        charBuffer = new Uint16Array(total);
+        rBuffer = new Uint8Array(total);
+        gBuffer = new Uint8Array(total);
+        bBuffer = new Uint8Array(total);
+        glowBuffer = new Uint8Array(total);
+
+        const aspect = w / h;
+        gridXAspect = new Float64Array(cols);
+        gridXRay = new Float64Array(cols);
+        gridXShaft = new Float64Array(cols);
+        gridYNorm = new Float64Array(rows);
+        gridYRay = new Float64Array(rows);
+        gridYShaft = new Float64Array(rows);
+        for (let x = 0; x < cols; x++) {
+          const nx = x / (cols - 1);
+          gridXAspect[x] = nx * aspect;
+          gridXRay[x] = nx * 1.35 * 6.5;
+          gridXShaft[x] = Math.max(0, 1.0 - Math.abs(nx - 0.48) * 1.35);
+        }
+        for (let y = 0; y < rows; y++) {
+          const ny = y / (rows - 1);
+          gridYNorm[y] = ny;
+          gridYRay[y] = ny * 0.65 * 6.5;
+          gridYShaft[y] = Math.max(0, 1.0 - ny * 1.05);
+        }
+
+        rebuildPetalLookups();
+        telemetryGrid.innerHTML = `<strong>${cols}×${rows}</strong>`;
+      }
+
+      let resizeRaf = 0;
+      window.addEventListener('resize', () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          resizeGrid();
+        });
+      }, { passive: true });
+      resizeGrid();
+
+      // =========================================================================
+      // 7. 3D PROJECTION & SUB-PIXEL Z-BUFFER PLOTTER
+      // =========================================================================
+      // Precomputed frame camera trig & projection constants
+      let cosYaw = 1, sinYaw = 0, cosPitch = 1, sinPitch = 0;
+      let projScaleX = 1, projScaleY = 1, camDistFrame = 4.0;
+
+      function updateCameraConstants() {
+        cosYaw = Math.cos(camYaw);
+        sinYaw = Math.sin(camYaw);
+        cosPitch = Math.cos(camPitch);
+        sinPitch = Math.sin(camPitch);
+
+        camDistFrame = 4.15 / camZoom;
+        const fov = 2.75;
+        const screenW = cols * cellW;
+        const screenH = rows * cellH;
+        const aspect = screenW / screenH;
+        const charAspect = cellH / cellW;
+
+        // Desktop-optimized framing: fills desktop height gracefully without horizontal squashing
+        const aspectComp = Math.min(1.0, 1.42 / Math.max(0.75, aspect));
+        projScaleX = (fov / aspect) * charAspect * 0.62 * aspectComp;
+        projScaleY = fov * 0.56;
+      }
+
+      // The pond and its reflection share the flower's world coordinates,
+      // camera transform, ASCII grid, and z-buffer. Geometry is captured in
+      // reusable typed arrays to avoid per-frame object allocation.
+      const POND_LEVEL = -0.90;
+      const MAX_REFLECTION_POINTS = 48000;
+      const reflectionX = new Float32Array(MAX_REFLECTION_POINTS);
+      const reflectionY = new Float32Array(MAX_REFLECTION_POINTS);
+      const reflectionZ = new Float32Array(MAX_REFLECTION_POINTS);
+      const reflectionGlyph = new Uint16Array(MAX_REFLECTION_POINTS);
+      const reflectionR = new Uint8Array(MAX_REFLECTION_POINTS);
+      const reflectionG = new Uint8Array(MAX_REFLECTION_POINTS);
+      const reflectionB = new Uint8Array(MAX_REFLECTION_POINTS);
+      let reflectionPointCount = 0;
+      let captureFlowerGeometry = false;
+      let reflectionPass = false;
+
+      function projectAndPlot(wx, wy, wz, glyphId, r, g, b, glow = 0, zBias = 0) {
+        if (captureFlowerGeometry && reflectionPointCount < MAX_REFLECTION_POINTS) {
+          const point = reflectionPointCount++;
+          reflectionX[point] = wx;
+          reflectionY[point] = wy;
+          reflectionZ[point] = wz;
+          reflectionGlyph[point] = glyphId;
+          reflectionR[point] = r;
+          reflectionG[point] = g;
+          reflectionB[point] = b;
+        }
+        const py0 = wy - 0.02;
+        // Inline Y then X rotation around focal point
+        const rx = wx * cosYaw + wz * sinYaw;
+        const rz0 = -wx * sinYaw + wz * cosYaw;
+
+        const ry = py0 * cosPitch - rz0 * sinPitch + 0.02;
+        const rz = py0 * sinPitch + rz0 * cosPitch;
+
+        const zDepth = rz + camDistFrame;
+        if (zDepth <= 0.45) return;
+
+        const invZ = 1.0 / zDepth;
+        const nx = rx * invZ * projScaleX + 0.5;
+        const ny = -ry * invZ * projScaleY + 0.49;
+
+        const gx = (nx * (cols - 1) + 0.5) | 0;
+        const gy = (ny * (rows - 1) + 0.5) | 0;
+
+        if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return;
+
+        const idx = gy * cols + gx;
+        const effZ = rz + (reflectionPass ? 0.035 : zBias);
+
+        if (effZ > zBuffer[idx]) {
+          zBuffer[idx] = effZ;
+          charBuffer[idx] = glyphId;
+          rBuffer[idx] = r;
+          gBuffer[idx] = g;
+          bBuffer[idx] = b;
+          glowBuffer[idx] = glow;
+        }
+      }
+
+      // =========================================================================
+      // 8. VOLUMETRIC MOONLIGHT SHAFTS & IRIDESCENT HALO BACKDROP
+      // =========================================================================
+      function renderAtmosphereBackdrop(pal, bloomProgress, time) {
+        const bgRgb = pal.bg === '#030407' ? [3, 4, 7] : pal.bg === '#060306' ? [6, 3, 6] : [2, 6, 4];
+
+        // Bloom focal center in screen coordinates (shifts slightly with camera orbit)
+        const centerNx = 0.50 - Math.sin(camYaw) * 0.08;
+        const centerNy = 0.30 + Math.sin(camPitch) * 0.06;
+
+        const haloStrength = lerp(0.18, 0.85, smoothstep(0.15, 0.95, bloomProgress))
+          * (0.92 + 0.08 * Math.sin(time * 1.4));
+
+        const aspect = (cols * cellW) / (rows * cellH);
+        const centerAspect = centerNx * aspect;
+        const timeRay1 = time * 0.22;
+        const timeRay2 = -time * 0.15 + 1.4;
+
+        for (let y = 0; y < rows; y++) {
+          const dy = gridYNorm[y] - centerNy;
+          const rayY = gridYRay[y];
+          const shaftY = gridYShaft[y];
+          const rowOffset = y * cols;
+
+          for (let x = 0; x < cols; x++) {
+            const idx = rowOffset + x;
+            const dx = gridXAspect[x] - centerAspect;
+            const distSq = dx * dx + dy * dy;
+
+            // 1. Ethereal Iridescent Halo around the Stargazer Crown
+            const halo = Math.exp(-distSq * 7.5) * haloStrength;
+            const outerMist = Math.exp(-distSq * 2.1) * 0.22;
+
+            // 2. Diagonal Volumetric Moonlight / Starlight Shafts
+            const rayCoord = gridXRay[x] + rayY;
+            const rayWave1 = Math.sin(rayCoord + timeRay1) * 0.5 + 0.5;
+            const rayWave2 = Math.sin(rayCoord * 2.1 + timeRay2) * 0.5 + 0.5;
+            const shaftFalloff = shaftY * gridXShaft[x];
+            const shaft = Math.pow(rayWave1 * rayWave2, 1.6) * shaftFalloff * 0.36;
+
+            const totalAtmos = halo + outerMist + shaft;
+
+            let r = bgRgb[0] + pal.haloRGB[0] * halo * 0.24 + pal.shaftRGB[0] * shaft * 0.22;
+            let g = bgRgb[1] + pal.haloRGB[1] * halo * 0.22 + pal.shaftRGB[1] * shaft * 0.24;
+            let b = bgRgb[2] + pal.haloRGB[2] * halo * 0.28 + pal.shaftRGB[2] * shaft * 0.30;
+
+            rBuffer[idx] = clamp(r, 0, 255);
+            gBuffer[idx] = clamp(g, 0, 255);
+            bBuffer[idx] = clamp(b, 0, 255);
+
+            // Subtle atmospheric ASCII grain in light shafts & halo
+            if (totalAtmos > 0.16) {
+              const grain = hash2D(x * 0.7 + Math.floor(time * 2), y * 0.7);
+              if (grain < totalAtmos * 0.24) {
+                const gId = totalAtmos > 0.45 ? ID_COLON : (totalAtmos > 0.28 ? ID_DOT : ID_BACKTICK);
+                charBuffer[idx] = gId;
+                rBuffer[idx] = clamp(r * 1.85 + 18, 0, 255);
+                gBuffer[idx] = clamp(g * 1.85 + 18, 0, 255);
+                bBuffer[idx] = clamp(b * 1.95 + 24, 0, 255);
+              }
+            }
+          }
+        }
+      }
+
+      // Precomputed glyph IDs for inner loops
+      const ID_PIPE = GLYPH_TO_ID.get('|');
+      const ID_TILDE = GLYPH_TO_ID.get('~');
+      const ID_AT = GLYPH_TO_ID.get('@');
+      const ID_SPARKLE = GLYPH_TO_ID.get('✦');
+      const ID_STAR = GLYPH_TO_ID.get('*');
+      const ID_COLON = GLYPH_TO_ID.get(':');
+      const ID_DOT = GLYPH_TO_ID.get('.');
+      const ID_BACKTICK = GLYPH_TO_ID.get('`');
+      const ID_CLUB = GLYPH_TO_ID.get('♣');
+      const ID_BANG = GLYPH_TO_ID.get('!');
+      const ID_SLASH = GLYPH_TO_ID.get('/');
+      const ID_BIGO = GLYPH_TO_ID.get('O');
+      const ID_HASH = GLYPH_TO_ID.get('#');
+      const RAMP_IDS = RAMP_24.split('').map(c => GLYPH_TO_ID.get(c));
+
+      const STEM_RING_PROFILE = Array.from({ length: 18 }, (_, r) => {
+        const ang = (r / 18) * Math.PI * 2;
+        const nx = Math.cos(ang);
+        const nz = Math.sin(ang);
+        const key = clamp(nx * -0.52 + nz * 0.76 + 0.35, 0, 1);
+        const rim = clamp(nx * 0.75 - nz * 0.25, 0, 1) * 0.35;
+        return { nx, nz, lum: clamp(key + rim, 0.08, 1) };
+      });
+
+      // Scale reference: visible main stem is approximately 0.8 m (about 49 cm per scene unit).
+      // Oriental lily foliage is modeled within the documented 8–20 cm leaf-length
+      // and 1.5–5 cm leaf-width range. Shorter upper leaves keep the flower clear.
+      const LEAF_CONFIGS = [
+        { t: 0.14, yaw: -0.42, pitch: 0.58, len: 0.37, w: 0.038, start: 0.04 },
+        { t: 0.26, yaw:  2.65, pitch: 0.50, len: 0.40, w: 0.045, start: 0.08 },
+        { t: 0.38, yaw:  0.52, pitch: 0.44, len: 0.36, w: 0.040, start: 0.12 },
+        { t: 0.48, yaw: -2.35, pitch: 0.40, len: 0.32, w: 0.036, start: 0.16 },
+        { t: 0.55, yaw:  1.45, pitch: 0.36, len: 0.29, w: 0.032, start: 0.20 },
+        { t: 0.59, yaw: -1.15, pitch: 0.32, len: 0.25, w: 0.026, start: 0.24 }
+      ];
+
+      // Smaller, lower side buds leave a clean gap around the main flower.
+      const BUD_CONFIGS = [
+        { tAttach: 0.50, yaw: -2.18, tilt: 0.64, pedicelLen: 0.18, budSize: 0.16, openAmount: 0.20, dynamicOpen: true },
+        { tAttach: 0.58, yaw:  1.92, tilt: 0.56, pedicelLen: 0.15, budSize: 0.14, openAmount: 0.04, dynamicOpen: false }
+      ];
+
+      // A few degrees of angular drift and small blade-to-blade differences
+      // break the perfect radial symmetry without losing the six-tepal silhouette.
+      const PETAL_ANGLE_OFFSETS = [-0.026, 0.018, -0.032, 0.024, -0.014, 0.030];
+      const PETAL_SHAPE_VARIATION = [
+        { length: 0.98, width: 1.02, tilt:  0.000, curl: 1.04 },
+        { length: 1.03, width: 0.97, tilt: -0.018, curl: 0.97 },
+        { length: 0.96, width: 1.04, tilt:  0.014, curl: 1.02 },
+        { length: 1.04, width: 0.95, tilt: -0.010, curl: 0.98 },
+        { length: 0.99, width: 1.03, tilt:  0.020, curl: 1.05 },
+        { length: 0.97, width: 0.98, tilt: -0.014, curl: 0.96 }
+      ];
+
+      const PETAL_AZIMUTH_PROFILE = Array.from({ length: 6 }, (_, pIdx) => {
+        const azimuth = (pIdx / 6) * Math.PI * 2 + PETAL_ANGLE_OFFSETS[pIdx];
+        return { cos: Math.cos(azimuth), sin: Math.sin(azimuth) };
+      });
+
+      const LEAF_U_PROFILE = Array.from({ length: 41 }, (_, iu) => {
+        const u = iu / 40;
+        return {
+          u,
+          sinU: Math.sin(u * Math.PI),
+          halfWidthFactor: Math.sin(Math.pow(u, 0.72) * Math.PI),
+          archY: Math.sin(u * Math.PI * 0.74) * 0.21 - u * u * 0.27,
+          crestBase: Math.exp(-Math.pow((u - 0.38) * 3.5, 2))
+        };
+      });
+
+      const LEAF_V_PROFILE = Array.from({ length: 29 }, (_, vi) => {
+        const v = (vi - 14) / 14;
+        const absV = Math.abs(v);
+        return { v, absV, foldY: absV * 0.028, isMidrib: absV < 0.12 };
+      });
+
+      // =========================================================================
+      // 9. BOTANICALLY SCALED STARGAZER-STYLE LILY & SECONDARY BUDS
+      // Physical scale assumption: the visible 1.62-unit stem is ~80 cm,
+      // therefore 1 scene unit is ~49 cm. The open bloom is calibrated to
+      // ~20–21 cm across; leaves, buds and reproductive organs follow published
+      // Lilium / Oriental-hybrid size ranges. Individual petal spacing is art-directed.
+      // =========================================================================
+      function renderStargazerBotanical(pal, bloomProgress, time) {
+        const breezeAmp = breezeMode === 0 ? 0.006 : breezeMode === 1 ? 0.034 : 0.082;
+        const windX = Math.sin(time * 1.08) * breezeAmp + Math.sin(time * 2.15) * (breezeAmp * 0.32);
+        const windZ = Math.cos(time * 0.88) * (breezeAmp * 0.78);
+
+        // A lily establishes its stem and foliage before the flower spends
+        // its final phase releasing the bud and reflexing its six tepals.
+        const stemGrow    = smoothstep(0.02, 0.68, bloomProgress);
+        const budSwell    = smoothstep(0.43, 0.70, bloomProgress);
+        const budRelease  = smoothstep(0.66, 0.79, bloomProgress);
+        const outerOpen   = smoothstep(0.70, 0.93, bloomProgress);
+        const innerOpen   = smoothstep(0.76, 0.97, bloomProgress);
+        const stamenOut   = smoothstep(0.86, 0.995, bloomProgress);
+        const sideBudGrow = smoothstep(0.34, 0.82, bloomProgress);
+        const breathe     = bloomProgress > 0.90
+          ? Math.sin(time * 1.35) * 0.018 * smoothstep(0.90, 1.0, bloomProgress)
+          : 0;
+
+        // -----------------------------------------------------------------------
+        // A. GRACEFUL ARCHED EMERALD-JADE MAIN STEM
+        // -----------------------------------------------------------------------
+        // The basal stem now meets a visible water plane instead of disappearing
+        // beyond the lower edge of the camera, giving the plant a convincing origin.
+        const stemBottomY = -0.90;
+        const stemTopY = lerp(-0.78, 0.72, stemGrow);
+        const stemSteps = 120;
+
+        function getMainStemPoint(t) {
+          const y = lerp(stemBottomY, stemTopY, t);
+          const archX = Math.sin(t * Math.PI * 0.88) * -0.17 + t * t * (0.13 + windX * 1.15);
+          const archZ = Math.sin(t * Math.PI) * 0.08 + t * t * (0.04 + windZ * 1.10);
+          return { x: archX, y: y, z: archZ };
+        }
+
+        for (let i = 0; i <= stemSteps; i++) {
+          const t = i / stemSteps;
+          const c = getMainStemPoint(t);
+          // A fine, tapered stem instead of a heavy cylindrical stalk.
+          const rad = lerp(0.012, 0.008, t);
+          for (let r = 0; r < STEM_RING_PROFILE.length; r++) {
+            const ring = STEM_RING_PROFILE[r];
+            const nx = ring.nx;
+            const nz = ring.nz;
+            const lum = ring.lum;
+
+            const charIdx = Math.min(RAMP_LEN - 1, (lum * (RAMP_LEN - 1)) | 0);
+            const red = lerp(pal.stemDark[0], pal.stemLight[0], lum);
+            const grn = lerp(pal.stemDark[1], pal.stemLight[1], lum);
+            const blu = lerp(pal.stemDark[2], pal.stemLight[2], lum);
+
+            projectAndPlot(c.x + nx * rad, c.y, c.z + nz * rad, RAMP_IDS[charIdx], red, grn, blu, 0, 0);
+          }
+        }
+
+        // -----------------------------------------------------------------------
+        // B. LUSH SPIRALING LANCEOLATE LEAVES WITH GLOSSY SPECULAR HIGHLIGHTS
+        // -----------------------------------------------------------------------
+        for (let l = 0; l < LEAF_CONFIGS.length; l++) {
+          const cfg = LEAF_CONFIGS[l];
+          if (stemGrow < cfg.start) continue;
+          const grow = smoothstep(cfg.start, cfg.start + 0.28, stemGrow);
+          if (grow <= 0.01) continue;
+
+          const attach = getMainStemPoint(cfg.t);
+          const length = cfg.len * grow;
+          const maxW = cfg.w * grow;
+          const uSteps = 40;
+          const vSteps = 14;
+          const cYaw = Math.cos(cfg.yaw + windX * 0.35);
+          const sYaw = Math.sin(cfg.yaw + windX * 0.35);
+
+          for (let iu = 0; iu <= uSteps; iu++) {
+            const up = LEAF_U_PROFILE[iu];
+            const u = up.u;
+            const halfW = maxW * up.halfWidthFactor;
+            const archY = up.archY * 0.78;
+            const flutter = Math.sin(time * 2.0 + l * 1.5 + u * 3.2) * breezeAmp * 0.42 * u;
+            const cPitch = Math.cos(cfg.pitch + flutter);
+            const sPitch = Math.sin(cfg.pitch + flutter);
+
+            for (let iv = -vSteps; iv <= vSteps; iv++) {
+              const vp = LEAF_V_PROFILE[iv + vSteps];
+              const v = vp.v;
+              const absV = vp.absV;
+              const foldY = vp.foldY;
+
+              const lx0 = u * length;
+              const ly0 = archY + foldY;
+              const lz0 = v * halfW;
+
+              const lx1 = lx0 * cPitch - ly0 * sPitch;
+              const ly1 = lx0 * sPitch + ly0 * cPitch;
+
+              const wx = lx1 * cYaw + lz0 * sYaw + attach.x;
+              const wy = ly1 + attach.y;
+              const wz = -lx1 * sYaw + lz0 * cYaw + attach.z;
+
+              const crest = up.crestBase * (1 - absV * 0.8);
+              const isMidrib = vp.isMidrib;
+              const shade = clamp(0.32 + (1 - absV) * 0.38 + up.sinU * 0.22 + crest * 0.35, 0.12, 1.0);
+
+              let r = lerp(pal.stemDark[0], pal.stemLight[0], shade);
+              let g = lerp(pal.stemDark[1], pal.stemLight[1], shade);
+              let b = lerp(pal.stemDark[2], pal.stemLight[2], shade);
+
+              if (isMidrib) {
+                r = lerp(r, pal.midribGreen[0], 0.55);
+                g = lerp(g, pal.midribGreen[1], 0.55);
+                b = lerp(b, pal.midribGreen[2], 0.55);
+              }
+              if (crest > 0.55) {
+                r = clamp(r + 38 * crest, 0, 255);
+                g = clamp(g + 48 * crest, 0, 255);
+                b = clamp(b + 38 * crest, 0, 255);
+              }
+
+              const cIdx = Math.min(RAMP_LEN - 1, (shade * (RAMP_LEN - 1)) | 0);
+              projectAndPlot(wx, wy, wz, isMidrib ? ID_TILDE : RAMP_IDS[cIdx], r, g, b, 0, 0);
+            }
+          }
+        }
+
+        // -----------------------------------------------------------------------
+        // C. SECONDARY SCULPTED SIDE-BUDS FOR MUSEUM-GRADE COMPOSITION
+        // -----------------------------------------------------------------------
+        if (sideBudGrow > 0.02) {
+          for (let bIdx = 0; bIdx < BUD_CONFIGS.length; bIdx++) {
+            const bc = BUD_CONFIGS[bIdx];
+            const openAmt = bc.dynamicOpen ? smoothstep(0.65, 1.0, bloomProgress) * bc.openAmount : bc.openAmount;
+            const basePt = getMainStemPoint(bc.tAttach);
+            const pLen = bc.pedicelLen * sideBudGrow;
+            const bSize = bc.budSize * sideBudGrow;
+
+            let tipPt = { x: 0, y: 0, z: 0 };
+            for (let i = 0; i <= 22; i++) {
+              const t = i / 22;
+              let sp = {
+                x: Math.sin(t * bc.tilt) * pLen,
+                y: Math.cos(t * bc.tilt) * pLen + Math.sin(t * Math.PI) * 0.04,
+                z: 0
+              };
+              sp = rotateY(sp, bc.yaw + windX * 0.5);
+              sp.x += basePt.x;
+              sp.y += basePt.y;
+              sp.z += basePt.z;
+              if (i === 22) tipPt = sp;
+
+              projectAndPlot(sp.x, sp.y, sp.z, ID_PIPE, pal.stemLight[0] * 0.85, pal.stemLight[1] * 0.85, pal.stemLight[2] * 0.85, 0, 0);
+            }
+
+            for (let p = 0; p < 6; p++) {
+              const az = (p / 6) * Math.PI * 2;
+              for (let iu = 0; iu <= 20; iu++) {
+                const u = iu / 20;
+                const bulge = Math.sin(Math.pow(u, 0.75) * Math.PI) * (0.035 * sideBudGrow);
+                const flare = openAmt * u * u * 0.25;
+                for (let iv = -4; iv <= 4; iv++) {
+                  const v = iv / 4;
+                  let bp = {
+                    x: bulge + flare,
+                    y: u * bSize,
+                    z: v * (bulge * 0.65)
+                  };
+                  bp = rotateY(bp, az);
+                  bp = rotateZ(bp, -bc.tilt * 0.85);
+                  bp = rotateY(bp, bc.yaw + windX * 0.5);
+
+                  const blush = smoothstep(0.35, 0.9, u);
+                  const r = lerp(138, pal.petalLight[0], blush);
+                  const g = lerp(206, lerp(pal.throatFlush[1], pal.petalLight[1], 0.55), blush);
+                  const b = lerp(132, pal.petalLight[2], blush);
+                  const cIdx = Math.min(RAMP_LEN - 1, ((0.45 + (1 - Math.abs(v)) * 0.5) * (RAMP_LEN - 1)) | 0);
+                  projectAndPlot(bp.x + tipPt.x, bp.y + tipPt.y, bp.z + tipPt.z, RAMP_IDS[cIdx], r, g, b, blush > 0.7 ? 1 : 0, 0);
+                }
+              }
+            }
+          }
+        }
+
+        // -----------------------------------------------------------------------
+        // D. ANATOMICALLY TRUE STARGAZER LILY CROWN
+        //    - True upward-facing ("Stargazer") orientation tilted ~42 deg toward viewer
+        //    - Six distinct tepals in two alternating whorls of three
+        //    - Narrow basal claws, broad but separated blades, pointed tips
+        //    - Subtle outward sweep across the first 63%, strong terminal reflex
+        //    - Crisp longitudinal keel rib
+        // -----------------------------------------------------------------------
+        const headOrigin = getMainStemPoint(1.0);
+        // Upward-gazing stargazer posture (~44 deg forward tilt toward viewer so the star face shines)
+        const headPitch = lerp(0.22, 0.76, outerOpen) + windZ * 0.65;
+        const headYaw   = 0.04 + windX * 0.75;
+        const headRoll  = windX * 0.42;
+
+        // Precompute head transformation matrix for fast inner-loop evaluation
+        const cHP = Math.cos(headPitch), sHP = Math.sin(headPitch);
+        const cHR = Math.cos(headRoll),  sHR = Math.sin(headRoll);
+        const cHY = Math.cos(headYaw),   sHY = Math.sin(headYaw);
+
+        function toFlowerWorldFast(lx, ly, lz) {
+          // rotateX(headPitch)
+          const y1 = ly * cHP - lz * sHP;
+          const z1 = ly * sHP + lz * cHP;
+          // rotateZ(headRoll)
+          const x2 = lx * cHR - y1 * sHR;
+          const y2 = lx * sHR + y1 * cHR;
+          // rotateY(headYaw)
+          return {
+            x: x2 * cHY + z1 * sHY + headOrigin.x,
+            y: y2 + headOrigin.y,
+            z: -x2 * sHY + z1 * cHY + headOrigin.z
+          };
+        }
+
+        // Compact, recurved tepals: substantially shorter than the earlier pass.
+        // Their outward sweep comes from the curve, not excessive blade length.
+        const petalLenBase = lerp(0.10, 0.32, budSwell);
+
+        for (let pIdx = 0; pIdx < 6; pIdx++) {
+          const isInner = pIdx % 2 === 1;
+          // Orient top sepal at 12 o'clock (azimuth = 0) for iconic symmetrical Stargazer star silhouette
+          const azimuthProfile = PETAL_AZIMUTH_PROFILE[pIdx];
+          const cAz = azimuthProfile.cos;
+          const sAz = azimuthProfile.sin;
+          const tepalLag = (pIdx % 3) * 0.012;
+          const openFactor = isInner
+            ? smoothstep(0.76 + tepalLag, 0.97 + tepalLag, bloomProgress)
+            : smoothstep(0.70 + tepalLag, 0.93 + tepalLag, bloomProgress);
+          const petalVariation = PETAL_SHAPE_VARIATION[pIdx];
+
+          // Compact Stargazer silhouette: a measured outward blade followed by a strong
+          // reflex through the final 37%, with individually separated tepal tips.
+          // The curl starts earlier along the blade instead of being confined to its tip.
+          const baseTilt = lerp(0.055 + budRelease * 0.08, isInner ? 1.28 : 1.30, openFactor)
+            + breathe + petalVariation.tilt;
+          const recurveStrength = smoothstep(0.30, 0.94, openFactor)
+            * (isInner ? 2.18 : 2.28) * petalVariation.curl;
+
+          // Broad but compact blades: each tepal varies subtly in length and width.
+          const pLen = petalLenBase * (isInner ? 0.98 : 1.03) * petalVariation.length;
+          const pMaxW = lerp(0.012, isInner ? 0.055 : 0.045, smoothstep(0.08, 0.86, openFactor))
+            * petalVariation.width;
+          const blushVisibility = smoothstep(0.14, 0.55, openFactor);
+          const petalNoise = petalNoiseTables[pIdx];
+          const petalSpots = petalSpotTables[pIdx];
+          const petalRufflePrimary = petalRufflePrimaryTables[pIdx];
+          const petalRuffleFine = petalRuffleFineTables[pIdx];
+
+          const uSteps = ultraFine ? 64 : 46;
+          const vSteps = ultraFine ? 24 : 17;
+
+          for (let iu = 0; iu <= uSteps; iu++) {
+            const up = petalUProfile[iu];
+            const u = up.u;
+
+            // Narrow basal claw -> broad shoulder -> pointed tip. Width is limited to
+            // 27% of the local radius, leaving a deliberate physical gap between
+            // neighbouring tepals instead of allowing their blades to merge.
+            const arcDist = u * pLen;
+            const rawHalfW = pMaxW * up.clawTaper * up.bladeCurve * up.tipAcuminate;
+            const halfW = Math.min(rawHalfW, arcDist * 0.27);
+
+            // Integrate the centreline as a tangent path. The first 63% stays relatively
+            // straight with a slight upward/outward sweep; the final 37% turns
+            // decisively backward in a visible recurved hook.
+            let radialPath = 0;
+            let verticalPath = 0;
+            const pathSteps = Math.max(1, Math.ceil(u * 24));
+            const du = u / pathSteps;
+            for (let pathStep = 0; pathStep < pathSteps; pathStep++) {
+              const sampleU = (pathStep + 0.5) * du;
+              const hookProgress = smoothstep(0.63, 1.0, sampleU);
+              const tangentAngle = baseTilt + 0.07 * sampleU + recurveStrength * hookProgress;
+              radialPath += Math.sin(tangentAngle) * pLen * du;
+              verticalPath += Math.cos(tangentAngle) * pLen * du;
+            }
+            const radialOffset = radialPath + 0.012;
+            const yDist = verticalPath;
+
+            // Multi-frequency organic wavy/undulating margins characteristic of Oriental lilies
+            const ruffleEnv = smoothstep(0.26, 0.90, openFactor) * up.sinU;
+            const rufflePrimary = petalRufflePrimary[iu] * ruffleEnv;
+            const ruffleFine = petalRuffleFine[iu] * ruffleEnv;
+
+            const greenRibU = up.greenRibU;
+            const blushRadialU = up.blushRadialU;
+            const blushSpineU = up.blushSpineU;
+            const budTintU = (1.0 - smoothstep(0.24, 0.68, openFactor)) * (0.4 + 0.6 * u);
+            const cupAmp = lerp(0.020, 0.012, openFactor) * up.sinU;
+            const grooveAmp = 0.009 * (1.0 - u * 0.55);
+            const subsurfaceU = up.subsurfaceBase * openFactor;
+            const vCount = vSteps * 2 + 1;
+            const uSampleOffset = iu * vCount;
+
+            for (let iv = -vSteps; iv <= vSteps; iv++) {
+              const vi = iv + vSteps;
+              const vp = petalVProfile[vi];
+              const v = vp.v;
+              const absV = vp.absV;
+              const sampleIndex = uSampleOffset + vi;
+
+              // Deep nectar furrow along central midrib + cupped blade + wavy ruffled edge
+              const midribGroove = vp.grooveBase * grooveAmp;
+              const cupDepth = vp.cupFactor * cupAmp;
+              const marginRuffle = vp.marginFactor * (rufflePrimary + ruffleFine);
+
+              const releaseSeparation = budRelease * 0.018 * u;
+              const petalRadial = radialOffset + 0.014 + releaseSeparation - cupDepth - midribGroove + marginRuffle;
+              const zSpan = v * halfW;
+
+              // Rotate petal around flower axis (azimuth)
+              const lx = petalRadial * cAz + zSpan * sAz;
+              const lz = -petalRadial * sAz + zSpan * cAz;
+              const y1 = yDist * cHP - lz * sHP;
+              const z1 = yDist * sHP + lz * cHP;
+              const x2 = lx * cHR - y1 * sHR;
+              const y2 = lx * sHR + y1 * cHR;
+              const worldX = x2 * cHY + z1 * sHY + headOrigin.x;
+              const worldY = y2 + headOrigin.y;
+              const worldZ = -x2 * sHY + z1 * cHY + headOrigin.z;
+
+              const greenRib = greenRibU * vp.greenRibFalloff;
+              const blushRadial = blushRadialU * vp.blushRadialFalloff;
+              const blushSpine  = blushSpineU * vp.blushSpineFalloff;
+              const noiseMod    = 0.88 + 0.24 * petalNoise[sampleIndex];
+              const blushMask   = clamp(Math.max(blushRadial * 0.96, blushSpine * 0.88) * noiseMod * blushVisibility, 0, 1);
+
+              // Raised dark-crimson papillae spots concentrated along the lower/mid rose throat
+              let isPapilla = false;
+              if (openFactor > 0.30 && u > 0.14 && u < 0.66 && absV < 0.58) {
+                const h = petalSpots[sampleIndex];
+                const spotProb = vp.spotVFactor * up.sinU;
+                if (h > 0.84 - spotProb * 0.15) {
+                  isPapilla = true;
+                }
+              }
+
+              const keyLight = clamp(0.58 + worldZ * 0.30 + worldY * 0.18 - worldX * 0.10, 0.24, 1.0);
+              const subsurfaceGlow = subsurfaceU * vp.subsurfaceFactor;
+              const edgeAO = vp.edgeAO;
+              const totalLum = clamp(keyLight * edgeAO + subsurfaceGlow, 0.18, 1.0);
+
+              let r = lerp(pal.petalShadow[0], pal.petalLight[0], totalLum);
+              let g = lerp(pal.petalShadow[1], pal.petalLight[1], totalLum);
+              let b = lerp(pal.petalShadow[2], pal.petalLight[2], totalLum);
+
+              if (budTintU > 0.01) {
+                r = lerp(r, 174, budTintU * 0.65);
+                g = lerp(g, 218, budTintU * 0.55);
+                b = lerp(b, 168, budTintU * 0.65);
+              }
+
+              if (blushMask > 0.01) {
+                const br = lerp(pal.throatFlush[0], pal.throatDeep[0], blushMask * 0.65);
+                const bg = lerp(pal.throatFlush[1], pal.throatDeep[1], blushMask * 0.65);
+                const bb = lerp(pal.throatFlush[2], pal.throatDeep[2], blushMask * 0.65);
+                r = lerp(r, br, blushMask * 0.90);
+                g = lerp(g, bg, blushMask * 0.90);
+                b = lerp(b, bb, blushMask * 0.90);
+              }
+
+              if (greenRib > 0.01) {
+                r = lerp(r, pal.midribGreen[0], greenRib * 0.88);
+                g = lerp(g, pal.midribGreen[1], greenRib * 0.88);
+                b = lerp(b, pal.midribGreen[2], greenRib * 0.88);
+              }
+
+              let glyphId;
+              let glow = 0;
+
+              if (isPapilla) {
+                r = pal.spotColor[0];
+                g = pal.spotColor[1];
+                b = pal.spotColor[2];
+                glyphId = ID_AT;
+              } else if (absV > 0.92) {
+                const isDewdrop = u > 0.94 && absV > 0.94 && openFactor > 0.65;
+                glyphId = isDewdrop ? ID_SPARKLE : (u > 0.86 ? ID_STAR : ID_COLON);
+                r = pal.petalRim[0];
+                g = pal.petalRim[1];
+                b = pal.petalRim[2];
+                glow = 1;
+              } else if (absV < 0.055 && u < 0.86) {
+                glyphId = ID_PIPE;
+              } else {
+                const rampIdx = Math.min(RAMP_LEN - 1, Math.max(3, (totalLum * (RAMP_LEN - 1)) | 0));
+                glyphId = RAMP_IDS[rampIdx];
+                if (totalLum > 0.86 && blushMask < 0.35) {
+                  glow = 1;
+                }
+              }
+
+              projectAndPlot(worldX, worldY, worldZ, glyphId, r, g, b, glow, 0);
+            }
+          }
+        }
+
+        // -----------------------------------------------------------------------
+        // E. SCULPTED EMERALD-WHITE PISTIL & 6 ARCHING GOLDEN-POLLEN STAMENS
+        // -----------------------------------------------------------------------
+        if (stamenOut > 0.03) {
+          const filLen = lerp(0.10, 0.135, stamenOut);
+          const splay  = lerp(0.035, 0.080, stamenOut);
+
+          const pistilLen = filLen * 1.12;
+          const pSteps = 32;
+          for (let i = 0; i <= pSteps; i++) {
+            const t = i / pSteps;
+            const wp = toFlowerWorldFast(
+              Math.sin(t * 0.38) * 0.045,
+              t * pistilLen,
+              Math.sin(t * 0.42) * 0.032
+            );
+            const isStigma = t > 0.88;
+            const r = isStigma ? pal.throatFlush[0] : lerp(pal.midribGreen[0], pal.petalLight[0], t);
+            const g = isStigma ? pal.throatFlush[1] : lerp(pal.midribGreen[1], pal.petalLight[1], t);
+            const b = isStigma ? pal.throatFlush[2] : lerp(pal.midribGreen[2], pal.petalLight[2], t);
+            projectAndPlot(wp.x, wp.y, wp.z, isStigma ? ID_CLUB : ID_BANG, r, g, b, isStigma ? 1 : 0, 0.035);
+          }
+
+          for (let s = 0; s < 6; s++) {
+            const ang = (s / 6) * Math.PI * 2 + 0.52;
+            const cAng = Math.cos(ang), sAng = Math.sin(ang);
+            const fSteps = 28;
+            let tipX = 0, tipY = 0, tipZ = 0;
+
+            for (let i = 0; i <= fSteps; i++) {
+              const t = i / fSteps;
+              const rad = Math.sin(t * Math.PI * 0.66) * splay + t * 0.09;
+              const y = t * filLen;
+              const lx = rad * cAng;
+              const lz = -rad * sAng;
+              if (i === fSteps) { tipX = lx; tipY = y; tipZ = lz; }
+
+              const wp = toFlowerWorldFast(lx, y, lz);
+              const r = lerp(pal.midribGreen[0], pal.petalLight[0], smoothstep(0.15, 0.85, t));
+              const g = lerp(pal.midribGreen[1], pal.petalLight[1], smoothstep(0.15, 0.85, t));
+              const b = lerp(pal.midribGreen[2], pal.petalLight[2], smoothstep(0.15, 0.85, t));
+              projectAndPlot(wp.x, wp.y, wp.z, t > 0.72 ? ID_SLASH : ID_PIPE, r, g, b, 0, 0.04);
+            }
+
+            const antherHalf = lerp(0.014, 0.016, stamenOut);
+            const antherSwing = Math.sin(time * 3.1 + s * 1.4) * (0.08 + breezeAmp * 1.5);
+            const aSteps = 13;
+            const cAn = Math.cos(ang + 0.36), sAn = Math.sin(ang + 0.36);
+
+            for (let ia = -aSteps; ia <= aSteps; ia++) {
+              const av = ia / aSteps;
+              const ayOff = Math.sin(av * 1.25 + antherSwing) * (antherHalf * 0.46);
+              const azBase = av * antherHalf;
+              for (let thick = -1; thick <= 1; thick++) {
+                const axBase = thick * 0.015;
+                const lx = axBase * cAn + azBase * sAn + tipX;
+                const lz = -axBase * sAn + azBase * cAn + tipZ;
+
+                const wp = toFlowerWorldFast(lx, ayOff + tipY, lz);
+                const pollenRim = Math.abs(av) > 0.55 || thick !== 0;
+                const r = pollenRim ? pal.antherPollen[0] : pal.antherCore[0];
+                const g = pollenRim ? pal.antherPollen[1] : pal.antherCore[1];
+                const b = pollenRim ? pal.antherPollen[2] : pal.antherCore[2];
+                const gId = pollenRim ? (Math.abs(av) > 0.82 ? ID_STAR : ID_BIGO) : ID_HASH;
+
+                projectAndPlot(wp.x, wp.y, wp.z, gId, r, g, b, 1, 0.055);
+              }
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 10. BIOLUMINESCENT STARDUST & DEPTH-OF-FIELD BOKEH LAYER
+      // =========================================================================
+      function renderStardustLayer(pal, bloomProgress, time) {
+        const pollenIntensity = smoothstep(0.70, 0.98, bloomProgress);
+
+        for (let i = 0; i < stardust.length; i++) {
+          const m = stardust[i];
+          const wx = m.x + Math.sin(time * 0.55 + m.phase) * 0.22 + time * m.vx;
+          const wy = ((m.y + time * m.vy + 1.6) % 3.2) - 1.6;
+          const wz = m.z + Math.cos(time * 0.45 + m.phase) * 0.15;
+
+          const twinkle = 0.45 + 0.55 * Math.sin(time * m.freq + m.phase);
+          if (twinkle < 0.22) continue;
+          if (m.isPollen && pollenIntensity <= 0.05) continue;
+
+          const colBase = m.isPollen ? pal.stardustA : pal.stardustB;
+          const intensity = twinkle * (m.isPollen ? pollenIntensity : 0.85);
+
+          projectAndPlot(
+            wx, wy, wz,
+            m.glyphId,
+            clamp(colBase[0] * intensity, 0, 255),
+            clamp(colBase[1] * intensity, 0, 255),
+            clamp(colBase[2] * intensity, 0, 255),
+            m.depth > 0.65 && twinkle > 0.72 ? 1 : 0,
+            0
+          );
+        }
+      }
+
+      // =========================================================================
+      // 11. DIRECT ASCII CANVAS COMPOSITOR
+      // =========================================================================
+      const colorStringCache = new Map();
+      const COLOR_STRING_CACHE_LIMIT = 8192;
+      function getColorString(r, g, b) {
+        const key = (r << 16) | (g << 8) | b;
+        let color = colorStringCache.get(key);
+        if (color !== undefined) return color;
+        if (colorStringCache.size >= COLOR_STRING_CACHE_LIMIT) {
+          let remaining = 512;
+          for (const oldestKey of colorStringCache.keys()) {
+            colorStringCache.delete(oldestKey);
+            if (--remaining <= 0) break;
+          }
+        }
+        color = `rgb(${r},${g},${b})`;
+        colorStringCache.set(key, color);
+        return color;
+      }
+
+      function paintAsciiFrame(pal) {
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const stepX = cellW * dprScale;
+        const stepY = cellH * dprScale;
+        // Match the former sprite atlas' ceil-sized cell centers exactly.
+        const centerX = Math.ceil(stepX) * 0.5;
+        const centerY = Math.ceil(stepY) * 0.5;
+        const glowBlur = Math.round((ultraFine ? 5 : 7) * dprScale);
+        ctx.font = `600 ${Math.round(fontSize * dprScale)}px 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Draw directly into the visible canvas. This preserves the exact glyph,
+        // color, and glow treatment while avoiding thousands of per-color
+        // offscreen canvases and their associated allocation / cache churn.
+        let lastColor = '';
+        let lastShadowColor = '';
+        let lastGlow = -1;
+        for (let y = 0; y < rows; y++) {
+          const py = y * stepY + centerY;
+          const rowOff = y * cols;
+          for (let x = 0; x < cols; x++) {
+            const idx = rowOff + x;
+            const gId = charBuffer[idx];
+            if (gId === SPACE_ID) continue;
+
+            const r = rBuffer[idx];
+            const g = gBuffer[idx];
+            const b = bBuffer[idx];
+            const color = getColorString(r, g, b);
+            const glow = glowBuffer[idx];
+            if (color !== lastColor) {
+              ctx.fillStyle = color;
+              lastColor = color;
+            }
+            if (glow && color !== lastShadowColor) {
+              ctx.shadowColor = color;
+              lastShadowColor = color;
+            }
+            if (glow !== lastGlow) {
+              ctx.shadowBlur = glow ? glowBlur : 0;
+              lastGlow = glow;
+            }
+            ctx.fillText(ALL_GLYPHS[gId], x * stepX + centerX, py);
+          }
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      // =========================================================================
+      // 12. THE VOID POND: A 3D ASCII WATER PLANE AND WORLD-SPACE REFLECTION
+      // =========================================================================
+      // Ripple centres are deliberately kept well outside the flower's stem area.
+      // Their rings stay small, faint, broken, and short-lived.
+      const POND_RIPPLE_EVENTS = [
+        { x: -1.72, z: 1.48, period: 9.6, offset: 0.4, span: 0.58, maxR: 0.27, strength: 0.020 },
+        { x: 1.66, z: 1.34, period: 11.2, offset: 4.1, span: 0.54, maxR: 0.23, strength: 0.016 },
+        { x: -1.82, z: -1.22, period: 13.0, offset: 8.0, span: 0.50, maxR: 0.21, strength: 0.014 }
+      ];
+
+      function pondSurfaceHeight(x, z, time) {
+        const longWave = Math.sin(x * 1.42 + time * 0.42) * 0.0022;
+        const crossWave = Math.cos(z * 1.18 - time * 0.34) * 0.0018;
+        let ripple = 0;
+        for (const event of POND_RIPPLE_EVENTS) {
+          const phase = ((time + event.offset) % event.period) / event.period;
+          if (phase >= event.span) continue;
+          const progress = phase / event.span;
+          const radius = 0.045 + progress * event.maxR;
+          const distance = Math.hypot(x - event.x, z - event.z);
+          const crest = Math.exp(-Math.pow((distance - radius) / 0.032, 2));
+          const trailing = Math.exp(-Math.pow((distance - radius - 0.055) / 0.040, 2));
+          ripple += (crest - trailing * 0.22) * (1 - progress) * event.strength;
+        }
+        return POND_LEVEL + longWave + crossWave + ripple;
+      }
+
+      function renderVoidPondMesh(time) {
+        // A mostly still pond: only brief, small ASCII glints appear near its edges.
+        POND_RIPPLE_EVENTS.forEach((event, eventIndex) => {
+          const phase = ((time + event.offset) % event.period) / event.period;
+          if (phase >= event.span) return;
+          const progress = phase / event.span;
+          const radius = 0.045 + progress * event.maxR;
+          const amplitude = (1 - progress) * (0.42 + event.strength * 8);
+          const points = 44;
+          for (let i = 0; i < points; i++) {
+            // Leave broad gaps so the ring reads as tiny reflected glints, not an outline.
+            if ((i + eventIndex * 7) % 4 === 1 || (i + eventIndex * 7) % 4 === 2) continue;
+            const a = (i / points) * Math.PI * 2;
+            const irregular = 1 + 0.018 * Math.sin(a * 4 + time * 0.22 + eventIndex);
+            const x = event.x + Math.cos(a) * radius * irregular;
+            const z = event.z + Math.sin(a) * radius * irregular;
+            const y = pondSurfaceHeight(x, z, time) + 0.004;
+            const glyph = (i % 5 === 0) ? ID_COLON : ID_DOT;
+            const light = amplitude * (0.38 + 0.30 * Math.sin(a * 2 + time * 0.55));
+            projectAndPlot(x, y, z, glyph,
+              Math.round(78 + light * 34),
+              Math.round(98 + light * 38),
+              Math.round(126 + light * 42), 0, 0.006);
+          }
+        });
+      }
+
+      function renderPondReflection(time) {
+        // Mirror the flower across the same rippled water plane. Keep the
+        // reflected geometry at the flower's original X/Z coordinates: adding
+        // a depth offset makes the reflection visibly drift away from its source.
+        reflectionPass = true;
+        const count = reflectionPointCount;
+        const reflectionStride = count > 18000 ? 3 : 2;
+        for (let i = 0; i < count; i += reflectionStride) {
+          const x = reflectionX[i];
+          const y = reflectionY[i];
+          const z = reflectionZ[i];
+          const surfaceY = pondSurfaceHeight(x, z, time);
+          if (y <= surfaceY) continue;
+          const reflectedY = surfaceY - (y - surfaceY) * 0.68;
+          const refraction = Math.sin(time * 0.74 + z * 2.3 + x * 1.2) * 0.004;
+          const reflectedX = x + refraction;
+          const rr = Math.round(reflectionR[i] * 0.29 + 10);
+          const gg = Math.round(reflectionG[i] * 0.31 + 13);
+          const bb = Math.round(reflectionB[i] * 0.43 + 22);
+          projectAndPlot(reflectedX, reflectedY, z,
+            reflectionGlyph[i], rr, gg, bb, 0, 0);
+        }
+        reflectionPass = false;
+      }
+
+      // =========================================================================
+      // 13. HUD TELEMETRY & CONTROLS
+      // =========================================================================
+      let lastTelemetryPct = -1;
+      function updateTelemetry(progress, force = false) {
+        const sliderValue = Math.round(progress * 1000);
+        if (Number(bloomScrubber.value) !== sliderValue) bloomScrubber.value = sliderValue;
+
+        const pct = Math.round(progress * 100);
+        if (!force && pct === lastTelemetryPct) return;
+        lastTelemetryPct = pct;
+        bloomPct.textContent = `${pct}%`;
+
+        let stageName = 'EMERGENCE';
+        if (progress >= 0.85) stageName = 'FULL RADIANCE';
+        else if (progress >= 0.52) stageName = 'ANTHESIS';
+        else if (progress >= 0.24) stageName = 'UNFURLING';
+
+        telemetryStage.innerHTML = `<strong>${stageName}</strong>`;
+      }
+
+      function toggleHud() {
+        hudHidden = !hudHidden;
+        document.body.classList.toggle('hud-hidden', hudHidden);
+        btnToggleHud.textContent = hudHidden ? '[ SHOW HUD: H ]' : '[ HUD: H ]';
+      }
+
+      btnToggleHud.addEventListener('click', toggleHud);
+
+      // Reveal each passage from its viewport position. The document-end check
+      // is deliberately tolerant so the final lines cannot remain blurred.
+      function updateScrollFade() {
+        const vh = Math.max(1, window.innerHeight);
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+        const atDocumentEnd = window.scrollY >= maxScroll - 8;
+        letterRevealTargets.forEach((target) => {
+          const rect = target.getBoundingClientRect();
+          let progress = clamp((vh * 0.92 - rect.top) / (vh * 0.72), 0, 1);
+          if (atDocumentEnd || rect.bottom <= vh * 0.86) progress = 1;
+          target.style.setProperty('--reveal-opacity', progress.toFixed(4));
+          if (progress >= 0.999) {
+            target.style.setProperty('--reveal-opacity', '1');
+            target.style.filter = 'none';
+            target.style.transform = 'none';
+          } else {
+            target.style.removeProperty('filter');
+            target.style.removeProperty('transform');
+          }
+        });
+      }
+
+      let revealQueued = false;
+      function queueScrollFade() {
+        if (revealQueued) return;
+        revealQueued = true;
+        requestAnimationFrame(() => {
+          revealQueued = false;
+          updateScrollFade();
+        });
+      }
+      window.addEventListener('scroll', queueScrollFade, { passive: true });
+      window.addEventListener('resize', queueScrollFade, { passive: true });
+      updateScrollFade();
+
+      let ambienceSfxStarted = false;
+      let letterMusicStarted = false;
+      let letterMusicPending = false;
+      let letterMusicObserver = null;
+
+      function startAmbienceSfx() {
+        if (!hasAmbienceSfx || ambienceSfxStarted) return;
+        ambienceSfxStarted = true;
+        ambienceSfx.play().catch((error) => {
+          ambienceSfxStarted = false;
+          console.warn('Ambience SFX could not be started:', error);
+        });
+      }
+
+      function fadeInBackgroundMusic() {
+        const fadeStartedAt = performance.now();
+        const fromVolume = 0;
+
+        function updateFade(now) {
+          const progress = clamp((now - fadeStartedAt) / BGM_FADE_IN_MS, 0, 1);
+          const easedProgress = 1 - Math.pow(1 - progress, 3);
+          backgroundMusic.volume = fromVolume + (BGM_VOLUME - fromVolume) * easedProgress;
+
+          if (progress < 1 && !backgroundMusic.paused) {
+            requestAnimationFrame(updateFade);
+          } else if (progress >= 1) {
+            backgroundMusic.volume = BGM_VOLUME;
+          }
+        }
+
+        requestAnimationFrame(updateFade);
+      }
+
+      function startLetterMusic() {
+        if (!storyStarted || !hasBackgroundMusic || letterMusicStarted || letterMusicPending) return;
+        letterMusicPending = true;
+        // Start silently, then fade to the configured BGM level over 3.6 seconds.
+        backgroundMusic.volume = 0;
+        backgroundMusic.play().then(() => {
+          letterMusicStarted = true;
+          letterMusicPending = false;
+          fadeInBackgroundMusic();
+          if (letterMusicObserver) letterMusicObserver.disconnect();
+        }).catch((error) => {
+          letterMusicPending = false;
+          console.warn('Background music could not be started:', error);
+        });
+      }
+
+      // Start the BGM only after the letter actually enters the viewport.
+      // It remains playing if the reader scrolls back to the flower.
+      if (hasBackgroundMusic) {
+        letterMusicObserver = new IntersectionObserver((entries) => {
+          if (storyStarted && entries.some((entry) => entry.isIntersecting)) {
+            startLetterMusic();
+          }
+        }, { threshold: 0.06 });
+        letterMusicObserver.observe(letterSection);
+      }
+
+      function beginStory() {
+        if (storyStarted) return;
+        storyStarted = true;
+        document.body.classList.add('story-started');
+        storyGate.classList.add('dismissed');
+        storyGate.setAttribute('aria-hidden', 'true');
+        isPlaying = true;
+        btnPlayPause.textContent = '[ PAUSE ]';
+        btnPlayPause.classList.add('active');
+
+        // The initial click is the user's explicit audio gesture.
+        startAmbienceSfx();
+
+        // Covers the edge case where the reader has already scrolled to the letter
+        // before dismissing the opening prompt.
+        const letterRect = letterSection.getBoundingClientRect();
+        if (letterRect.top < window.innerHeight && letterRect.bottom > 0) {
+          startLetterMusic();
+        }
+      }
+
+      readChoice.addEventListener('click', beginStory);
+
+      let cueScrollFrame = 0;
+      function smoothScrollTo(targetY, duration = 1050) {
+        if (cueScrollFrame) cancelAnimationFrame(cueScrollFrame);
+        const startY = window.scrollY;
+        const distance = targetY - startY;
+        const startTime = performance.now();
+        const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+        function step(now) {
+          const t = clamp((now - startTime) / duration, 0, 1);
+          window.scrollTo(0, startY + distance * easeOutQuint(t));
+          if (t < 1) cueScrollFrame = requestAnimationFrame(step);
+          else cueScrollFrame = 0;
+        }
+        cueScrollFrame = requestAnimationFrame(step);
+      }
+      scrollCue.addEventListener('click', () => {
+        smoothScrollTo(letterSection.getBoundingClientRect().top + window.scrollY, 1050);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!storyStarted) {
+          if (e.key === '1' || e.key === 'Enter') {
+            e.preventDefault();
+            beginStory();
+          }
+          return;
+        }
+        if (e.key === 'h' || e.key === 'H') {
+          toggleHud();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          btnPlayPause.click();
+        }
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        btnPlayPause.textContent = isPlaying ? '[ PAUSE ]' : '[ PLAY ]';
+        btnPlayPause.classList.toggle('active', isPlaying);
+      });
+
+      btnRebloom.addEventListener('click', () => {
+        simTime = 0;
+        isPlaying = true;
+        btnPlayPause.textContent = '[ PAUSE ]';
+        btnPlayPause.classList.add('active');
+        updateTelemetry(0, true);
+      });
+
+      const BREEZE_NAMES = ['[ BREEZE: STILL ]', '[ BREEZE: GENTLE ]', '[ BREEZE: BREEZY ]'];
+      btnBreeze.addEventListener('click', () => {
+        breezeMode = (breezeMode + 1) % 3;
+        btnBreeze.textContent = BREEZE_NAMES[breezeMode];
+        btnBreeze.classList.toggle('active', breezeMode > 0);
+      });
+
+      btnDensity.addEventListener('click', () => {
+        ultraFine = !ultraFine;
+        btnDensity.textContent = ultraFine ? '[ DENSITY: ULTRA-FINE ]' : '[ DENSITY: FINE ]';
+        resizeGrid();
+      });
+
+      btnPalette.addEventListener('click', () => {
+        paletteIdx = (paletteIdx + 1) % PALETTES.length;
+        btnPalette.textContent = `[ PALETTE: ${PALETTES[paletteIdx].name} ]`;
+      });
+
+      bloomScrubber.addEventListener('input', (e) => {
+        const val = Number(e.target.value) / 1000;
+        simTime = val * BLOOM_DURATION;
+        updateTelemetry(val, true);
+      });
+
+      // =========================================================================
+      // 14. INTERACTIVE 3D POINTER ORBIT & SCROLL ZOOM
+      // =========================================================================
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.scroll-cue')) return;
+        isDragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        targetYaw += dx * 0.0065; // unrestricted orbit: complete 360° turns and beyond
+        targetPitch = clamp(targetPitch + dy * 0.0055, 0.00, 1.28); // look down from above; prevent underside/underwater orbit
+      });
+
+      function endPointerDrag(e) {
+        isDragging = false;
+        if (e && stage.hasPointerCapture(e.pointerId)) {
+          stage.releasePointerCapture(e.pointerId);
+        }
+      }
+      stage.addEventListener('pointerup', endPointerDrag);
+      stage.addEventListener('pointercancel', endPointerDrag);
+      stage.addEventListener('lostpointercapture', () => { isDragging = false; });
+
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY > 0 ? 0.93 : 1.07;
+        targetZoom = clamp(targetZoom * zoomFactor, 0.68, 1.65);
+      }, { passive: false });
+
+      // The letter remains part of the page, but wheel and mouse-drag input
+      // share one damped velocity so the reading experience has a continuous glide.
+      const letterScroller = document.getElementById('letterSection');
+      let scrollVelocity = 0;
+      let scrollInertiaFrame = 0;
+      let inertiaLastTime = 0;
+      const MAX_SCROLL_SPEED = 2800;
+      const SCROLL_FRICTION = 5.2;
+
+      function startScrollInertia() {
+        if (reducedMotion || scrollInertiaFrame) return;
+        inertiaLastTime = performance.now();
+        scrollInertiaFrame = requestAnimationFrame(stepScrollInertia);
+      }
+
+      function stopScrollInertia() {
+        if (scrollInertiaFrame) cancelAnimationFrame(scrollInertiaFrame);
+        scrollInertiaFrame = 0;
+        scrollVelocity = 0;
+      }
+
+      function stepScrollInertia(now) {
+        scrollInertiaFrame = 0;
+        const dt = clamp((now - inertiaLastTime) / 1000, 0.001, 0.035);
+        inertiaLastTime = now;
+        const before = window.scrollY;
+        window.scrollBy(0, scrollVelocity * dt);
+        const moved = Math.abs(window.scrollY - before);
+        if (moved < 0.25) scrollVelocity = 0;
+        else scrollVelocity *= Math.exp(-SCROLL_FRICTION * dt);
+
+        if (Math.abs(scrollVelocity) > 12) {
+          scrollInertiaFrame = requestAnimationFrame(stepScrollInertia);
+        } else {
+          scrollVelocity = 0;
+        }
+      }
+
+      if (!reducedMotion) {
+        letterScroller.addEventListener('wheel', (event) => {
+          if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) < 0.01) return;
+          event.preventDefault();
+          const unit = event.deltaMode === 1 ? 16 : (event.deltaMode === 2 ? window.innerHeight : 1);
+          const delta = event.deltaY * unit;
+          scrollVelocity = clamp(scrollVelocity + delta * 6.2, -MAX_SCROLL_SPEED, MAX_SCROLL_SPEED);
+          startScrollInertia();
+        }, { passive: false });
+      }
+
+      // Desktop users can grab the letter and pull it up/down. Touch devices
+      // retain the browser's native pan gesture and native momentum.
+      let letterDrag = null;
+      if (!reducedMotion) {
+        letterScroller.addEventListener('pointerdown', (event) => {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return;
+          if (event.target.closest('button, a, input, textarea, select')) return;
+          stopScrollInertia();
+          if (cueScrollFrame) cancelAnimationFrame(cueScrollFrame);
+          cueScrollFrame = 0;
+          letterDrag = {
+            pointerId: event.pointerId,
+            lastY: event.clientY,
+            lastTime: performance.now(),
+            velocity: 0
+          };
+          letterScroller.classList.add('is-dragging');
+          letterScroller.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        });
+
+        letterScroller.addEventListener('pointermove', (event) => {
+          if (!letterDrag || event.pointerId !== letterDrag.pointerId) return;
+          const now = performance.now();
+          const elapsed = Math.max(0.008, (now - letterDrag.lastTime) / 1000);
+          const delta = letterDrag.lastY - event.clientY;
+          if (Math.abs(delta) > 0) {
+            window.scrollBy(0, delta);
+            const instantVelocity = clamp(delta / elapsed, -MAX_SCROLL_SPEED, MAX_SCROLL_SPEED);
+            letterDrag.velocity = lerp(letterDrag.velocity, instantVelocity, 0.42);
+          }
+          letterDrag.lastY = event.clientY;
+          letterDrag.lastTime = now;
+          event.preventDefault();
+        });
+
+        function finishLetterDrag(event) {
+          if (!letterDrag || (event && event.pointerId !== letterDrag.pointerId)) return;
+          const velocity = letterDrag.velocity;
+          const pointerId = letterDrag.pointerId;
+          letterDrag = null;
+          letterScroller.classList.remove('is-dragging');
+          if (letterScroller.hasPointerCapture(pointerId)) {
+            letterScroller.releasePointerCapture(pointerId);
+          }
+          scrollVelocity = clamp(velocity, -MAX_SCROLL_SPEED, MAX_SCROLL_SPEED);
+          if (Math.abs(scrollVelocity) > 35) startScrollInertia();
+          else scrollVelocity = 0;
+        }
+
+        letterScroller.addEventListener('pointerup', finishLetterDrag);
+        letterScroller.addEventListener('pointercancel', finishLetterDrag);
+        letterScroller.addEventListener('lostpointercapture', () => {
+          if (letterDrag) {
+            letterDrag = null;
+            letterScroller.classList.remove('is-dragging');
+          }
+        });
+      }
+
+      // =========================================================================
+      // 15. MAIN 60FPS RENDER LOOP
+      // =========================================================================
+      let lastNow = performance.now();
+      let animationFrameId = 0;
+
+      function animate(now) {
+        animationFrameId = 0;
+        if (document.hidden) return;
+        const dt = Math.min(0.05, (now - lastNow) / 1000);
+        lastNow = now;
+        globalTime += dt;
+
+        // Smooth camera damping
+        camYaw += (targetYaw - camYaw) * 0.1;
+        camPitch += (targetPitch - camPitch) * 0.1;
+        camZoom += (targetZoom - camZoom) * 0.1;
+
+        if (isPlaying && simTime < BLOOM_DURATION) {
+          simTime = Math.min(BLOOM_DURATION, simTime + dt);
+        }
+
+        const progress = clamp(simTime / BLOOM_DURATION, 0, 1);
+        const pal = PALETTES[paletteIdx];
+
+        // Clear Z & Char buffers
+        zBuffer.fill(-999);
+        charBuffer.fill(SPACE_ID);
+        glowBuffer.fill(0);
+
+        // Render the pond first as a true 3D ASCII surface. The lily is then
+        // drawn into the same z-buffer; its world-space points are captured for
+        // a foreshortened, water-distorted reflection in that same scene.
+        updateCameraConstants();
+        renderAtmosphereBackdrop(pal, progress, globalTime);
+        renderVoidPondMesh(globalTime);
+        reflectionPointCount = 0;
+        captureFlowerGeometry = true;
+        renderStargazerBotanical(pal, progress, globalTime);
+        captureFlowerGeometry = false;
+        renderPondReflection(globalTime);
+        renderStardustLayer(pal, progress, globalTime);
+        paintAsciiFrame(pal);
+        updateTelemetry(progress);
+
+        animationFrameId = requestAnimationFrame(animate);
+      }
+
+      // Sparse, slow-moving dust motes in the letter's atmospheric field.
+      const particleCanvas = document.getElementById('letterParticles');
+      const particleCtx = particleCanvas.getContext('2d');
+      let particleW = 0, particleH = 0, particleRAF = 0, particleVisible = false;
+      const motes = Array.from({ length: 38 }, (_, i) => ({
+        x: Math.random(), y: Math.random(), r: 0.45 + Math.random() * 1.15,
+        phase: Math.random() * Math.PI * 2, speed: 0.025 + Math.random() * 0.055,
+        drift: (Math.random() - 0.5) * 0.018, alpha: 0.12 + Math.random() * 0.32,
+        hue: i % 3 === 0 ? 42 : 285
+      }));
+      function resizeParticleField() {
+        const rect = letterSection.getBoundingClientRect();
+        particleW = Math.max(1, letterSection.clientWidth);
+        particleH = Math.max(1, letterSection.scrollHeight);
+        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+        particleCanvas.width = Math.round(particleW * dpr);
+        particleCanvas.height = Math.round(particleH * dpr);
+        particleCanvas.style.height = particleH + 'px';
+        particleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function paintLetterParticles(now) {
+        particleRAF = 0;
+        if (!particleVisible || document.hidden || reducedMotion) return;
+        particleCtx.clearRect(0, 0, particleW, particleH);
+        const t = now * 0.0001;
+        for (const mote of motes) {
+          const y = ((mote.y - t * mote.speed + 1.2) % 1.2) * particleH - particleH * 0.1;
+          const x = (mote.x + Math.sin(t + mote.phase) * mote.drift + 1) % 1 * particleW;
+          const pulse = 0.72 + 0.28 * Math.sin(t * 2.8 + mote.phase);
+          particleCtx.beginPath(); particleCtx.arc(x, y, mote.r, 0, Math.PI * 2);
+          particleCtx.fillStyle = `hsla(${mote.hue}, 62%, 82%, ${mote.alpha * pulse})`;
+          particleCtx.shadowColor = `hsla(${mote.hue}, 72%, 78%, .45)`;
+          particleCtx.shadowBlur = mote.r * 5; particleCtx.fill();
+        }
+        particleCtx.shadowBlur = 0;
+        particleRAF = requestAnimationFrame(paintLetterParticles);
+      }
+      const letterAtmosphereObserver = new IntersectionObserver((entries) => {
+        particleVisible = entries.some(entry => entry.isIntersecting);
+        if (particleVisible && !particleRAF && !reducedMotion) particleRAF = requestAnimationFrame(paintLetterParticles);
+        if (!particleVisible && particleRAF) { cancelAnimationFrame(particleRAF); particleRAF = 0; }
+      }, { threshold: 0.02 });
+      letterAtmosphereObserver.observe(letterSection);
+      resizeParticleField();
+      window.addEventListener('resize', resizeParticleField, { passive: true });
+
+      // Stop the expensive ASCII scene when it is fully outside the viewport.
+      // This gives the letter reveal the browser's rendering budget while reading,
+      // then resumes the flower seamlessly when the visitor returns to it.
+      let stageInView = true;
+      const stageObserver = new IntersectionObserver((entries) => {
+        stageInView = entries.some((entry) => entry.isIntersecting);
+        if (stageInView && !document.hidden && !animationFrameId) {
+          lastNow = performance.now();
+          animationFrameId = requestAnimationFrame(animate);
+        } else if (!stageInView && animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+        }
+      }, { threshold: 0.01 });
+      stageObserver.observe(stage);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && stageInView && !animationFrameId) {
+          lastNow = performance.now();
+          animationFrameId = requestAnimationFrame(animate);
+        } else if (document.hidden && animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = 0;
+        }
+      });
+
+      // The script is at the end of the document; the grid has already been sized.
+      if (document.readyState === 'complete') {
+        animationFrameId = requestAnimationFrame(animate);
+      } else {
+        window.addEventListener('load', () => {
+          animationFrameId = requestAnimationFrame(animate);
+        }, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>
