@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Lilium 'Stargazer' — ASCII Botanical Nocturne</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>j'aime mon canard sans fin</title>
   <style>
     :root {
       --bg-void: #030407;
@@ -29,7 +29,9 @@
       width: 100%;
       min-height: 100%;
       overflow-x: hidden;
+      overflow-x: clip;
       overflow-y: auto;
+      overscroll-behavior-x: none;
       background-color: var(--bg-void);
       color: var(--text-main);
       font-family: var(--font-mono);
@@ -41,12 +43,15 @@
     /* Fullscreen Theatrical Canvas */
     #stage {
       position: relative;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
       height: 100svh;
-      min-height: 520px;
+      height: 100dvh;
+      min-height: min(520px, 100dvh);
       overflow: hidden;
       cursor: grab;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
       isolation: isolate;
       background:
         radial-gradient(ellipse at 50% 83%, rgba(30, 42, 68, 0.26) 0%, rgba(10, 15, 28, 0.12) 30%, transparent 61%),
@@ -64,6 +69,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: pan-y;
     }
 
     /* Subtle CRT Scanlines & Optical Vignette */
@@ -99,8 +105,8 @@
     /* Minimalist Top-Left Telemetry Pill */
     .top-telemetry {
       position: fixed;
-      top: 14px;
-      left: 16px;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
       z-index: 30;
       display: flex;
       align-items: center;
@@ -140,8 +146,8 @@
     /* Corner HUD Toggle Button */
     .hud-toggle {
       position: fixed;
-      top: 14px;
-      right: 16px;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
       z-index: 35;
       background: var(--hud-bg);
       backdrop-filter: blur(10px);
@@ -165,8 +171,8 @@
     /* Minimalist Bottom-Right / Bottom-Center Phosphor Glass HUD */
     .hud-dock {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      right: max(16px, env(safe-area-inset-right));
       z-index: 30;
       width: min(460px, calc(100vw - 32px));
       padding: 12px 14px;
@@ -282,24 +288,101 @@
       letter-spacing: 0.04em;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 760px) {
       .top-telemetry {
-        top: 10px;
-        left: 10px;
-        font-size: 10px;
-        padding: 6px 10px;
+        top: max(8px, env(safe-area-inset-top));
+        left: max(8px, env(safe-area-inset-left));
+        gap: 6px;
+        max-width: calc(100vw - 112px);
+        padding: 6px 8px;
+        font-size: 9px;
+        letter-spacing: 0.035em;
+        white-space: nowrap;
       }
+      .top-telemetry .dot { width: 6px; height: 6px; flex: 0 0 6px; }
+      .top-telemetry > span:nth-last-child(-n + 2) { display: none; }
       .hud-toggle {
-        top: 10px;
-        right: 10px;
-        padding: 6px 9px;
+        top: max(8px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+        min-width: 44px;
+        min-height: 40px;
+        padding: 7px 8px;
+        font-size: 9px;
       }
       .hud-dock {
-        bottom: 10px;
-        right: 10px;
-        left: 10px;
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        left: max(8px, env(safe-area-inset-left));
         width: auto;
+        max-height: min(58vh, 340px);
+        max-height: min(58svh, 340px);
+        max-height: min(58dvh, 340px);
+        overflow-y: auto;
+        padding: 10px;
+        gap: 9px;
+        border-radius: 9px;
       }
+      .scrubber-bar { gap: 8px; min-height: 28px; font-size: 9px; }
+      input[type="range"].scrubber { min-width: 50px; height: 7px; }
+      input[type="range"].scrubber::-webkit-slider-thumb { width: 18px; height: 18px; }
+      input[type="range"].scrubber::-moz-range-thumb { width: 18px; height: 18px; }
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      button.hud-btn {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 7px 5px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: clamp(8px, 2.35vw, 9.5px);
+        line-height: 1.45;
+        text-align: center;
+      }
+      #btnPalette { grid-column: 1 / -1; }
+      .hud-hint { gap: 8px; flex-wrap: wrap; font-size: 8px; line-height: 1.5; }
+      .scroll-cue {
+        bottom: max(18px, env(safe-area-inset-bottom));
+        max-width: calc(100% - 28px);
+        padding: 12px 13px;
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+      #letterSection {
+        min-height: 100svh;
+        padding-top: max(54px, 8svh);
+        padding-right: max(20px, env(safe-area-inset-right));
+        padding-bottom: max(150px, 22svh);
+        padding-left: max(20px, env(safe-area-inset-left));
+      }
+      .letter-inner {
+        font-size: clamp(15px, 4.1vw, 16px);
+        line-height: 1.88;
+        letter-spacing: 0.005em;
+      }
+      .letter-quote {
+        margin-bottom: 34px;
+        font-size: clamp(20px, 5.5vw, 24px);
+        line-height: 1.48;
+      }
+      .letter-quote cite { font-size: 12px; line-height: 1.6; }
+      .letter-ornament,
+      .letter-inner::before,
+      .letter-inner::after { letter-spacing: 0.38em; }
+      .story-card { padding: 34px 22px; }
+      .story-prompt { font-size: clamp(13px, 3.8vw, 16px); line-height: 1.8; }
+      .story-option { min-height: 46px; padding: 12px 14px; }
+      .story-instruction { font-size: 8px; letter-spacing: 0.065em; line-height: 1.6; }
+    }
+
+    @media (max-width: 360px) {
+      .top-telemetry { gap: 4px; font-size: 8px; letter-spacing: 0.01em; }
+      .hud-dock { padding: 8px; }
+      .hud-hint span:first-child { max-width: 68%; }
     }
 
 
@@ -312,7 +395,8 @@
       transform: translate(-50%, 12px);
       border: 1px solid rgba(238, 213, 231, 0.23);
       border-radius: 2px;
-      padding: 10px 17px;
+      padding: 12px 17px;
+      min-height: 44px;
       color: rgba(249, 235, 246, 0.82);
       background: rgba(8, 8, 15, 0.42);
       backdrop-filter: blur(14px);
@@ -344,7 +428,7 @@
       z-index: 60;
       display: grid;
       place-items: center;
-      padding: 28px;
+      padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
       background:
         radial-gradient(ellipse at 50% 43%, rgba(40, 29, 54, 0.48), rgba(3, 4, 7, 0.88) 66%),
         rgba(2, 3, 6, 0.76);
@@ -364,6 +448,9 @@
     .story-card {
       position: relative;
       width: min(560px, 100%);
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
       padding: clamp(30px, 5vw, 50px) clamp(22px, 5vw, 52px);
       text-align: center;
       border: 1px solid rgba(255, 151, 204, 0.34);
@@ -468,7 +555,7 @@
       position: relative;
       z-index: 1;
       min-height: 120vh;
-      padding: clamp(64px, 9vw, 112px) 24px clamp(240px, 42vh, 480px);
+      padding: clamp(64px, 9vw, 112px) 24px clamp(180px, 30vh, 360px);
       overflow: visible;
       opacity: 1;
       background:
@@ -548,7 +635,9 @@
     .letter-inner {
       position: relative;
       width: min(690px, 100%);
+      max-width: 100%;
       margin: 0 auto;
+      overflow-wrap: break-word;
       color: #eee5ee;
       font-family: Georgia, 'Times New Roman', serif;
       font-size: clamp(17px, 1.6vw, 19px);
@@ -869,11 +958,14 @@
       // Interactive 3D Orbit & Zoom — tuned for a commanding desktop framing
       let camYaw = 0.04;
       let camPitch = 0.14;
-      // Slightly closer cinematic framing; the flower's model proportions are unchanged.
-      let camZoom = 1.17;
+      // A slightly wider starting frame prevents the six-petal crown being clipped
+      // on portrait phones and short landscape screens.
+      const responsiveDefaultZoom = () => (window.innerWidth <= 760 || window.innerHeight <= 520) ? 0.98 : 1.17;
+      let camZoom = responsiveDefaultZoom();
       let targetYaw = 0.04;
       let targetPitch = 0.14;
-      let targetZoom = 1.17;
+      let targetZoom = camZoom;
+      let userAdjustedZoom = false;
 
       let isDragging = false;
       let lastPointerX = 0;
@@ -1074,10 +1166,18 @@
       // 6. RESPONSIVE ULTRA-DENSE GRID ALLOCATION
       // =========================================================================
       function resizeGrid() {
-        // Cap DPR at 1.5 for crisp desktop sharpness with 45% fewer pixels than 2x Retina
-        dprScale = Math.min(window.devicePixelRatio || 1, 1.5);
-        const w = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
-        const h = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 800);
+        if (!userAdjustedZoom) {
+          camZoom = responsiveDefaultZoom();
+          targetZoom = camZoom;
+        }
+        // Use the stage's actual box, not the layout viewport, so mobile browser
+        // chrome and safe-area changes cannot stretch the drawing out of frame.
+        const stageWidth = stage.clientWidth || window.innerWidth || document.documentElement.clientWidth || 1280;
+        const stageHeight = stage.clientHeight || window.innerHeight || 800;
+        const compactViewport = stageWidth <= 760 || stageHeight <= 520;
+        dprScale = Math.min(window.devicePixelRatio || 1, compactViewport ? 1.25 : 1.5);
+        const w = Math.max(320, stageWidth);
+        const h = Math.max(240, stageHeight);
 
         canvas.width = Math.floor(w * dprScale);
         canvas.height = Math.floor(h * dprScale);
@@ -1085,8 +1185,8 @@
 
         // Balanced desktop column density for crisp ASCII legibility & 60fps throughput
         const baseCols = ultraFine
-          ? (w < 640 ? 152 : w < 1280 ? 210 : 252)
-          : (w < 640 ? 112 : w < 1280 ? 154 : 180);
+          ? (w < 640 ? 136 : w < 1280 ? 210 : 252)
+          : (w < 640 ? 104 : w < 1280 ? 154 : 180);
 
         cellW = Math.max(1, w / baseCols);
         cellH = Math.max(6.5, cellW * 1.82);
@@ -1345,9 +1445,16 @@
         { length: 0.97, width: 0.98, tilt: -0.014, curl: 0.96 }
       ];
 
+      // Two interlocking whorls: three outer tepals at 0/120/240 degrees,
+      // then three inner tepals rotated by 60 degrees. Slight offsets keep the
+      // crown organic without losing its alternating tri-pattern.
       const PETAL_AZIMUTH_PROFILE = Array.from({ length: 6 }, (_, pIdx) => {
-        const azimuth = (pIdx / 6) * Math.PI * 2 + PETAL_ANGLE_OFFSETS[pIdx];
-        return { cos: Math.cos(azimuth), sin: Math.sin(azimuth) };
+        const isInner = pIdx % 2 === 1;
+        const whorlSlot = Math.floor(pIdx / 2);
+        const azimuth = whorlSlot * (Math.PI * 2 / 3)
+          + (isInner ? Math.PI / 3 : 0)
+          + PETAL_ANGLE_OFFSETS[pIdx];
+        return { cos: Math.cos(azimuth), sin: Math.sin(azimuth), isInner, whorlSlot };
       });
 
       const LEAF_U_PROFILE = Array.from({ length: 41 }, (_, iu) => {
@@ -1587,9 +1694,9 @@
           };
         }
 
-        // Compact, recurved tepals: substantially shorter than the earlier pass.
-        // Their outward sweep comes from the curve, not excessive blade length.
-        const petalLenBase = lerp(0.10, 0.32, budSwell);
+        // Full, recurved Stargazer tepals. Each blade keeps a narrow basal claw,
+        // broadens into a rounded shoulder, then tapers into a clean recurved tip.
+        const petalLenBase = lerp(0.10, 0.36, budSwell);
 
         for (let pIdx = 0; pIdx < 6; pIdx++) {
           const isInner = pIdx % 2 === 1;
@@ -1613,8 +1720,11 @@
 
           // Broad but compact blades: each tepal varies subtly in length and width.
           const pLen = petalLenBase * (isInner ? 0.98 : 1.03) * petalVariation.length;
-          const pMaxW = lerp(0.012, isInner ? 0.055 : 0.045, smoothstep(0.08, 0.86, openFactor))
+          const pMaxW = lerp(0.012, isInner ? 0.108 : 0.116, smoothstep(0.08, 0.86, openFactor))
             * petalVariation.width;
+          // The inner trio sits slightly in front of the outer trio. Their surfaces
+          // can overlap visually, while the depth buffer keeps the windows clean.
+          const petalLayerDepth = isInner ? 0.034 : -0.012;
           const blushVisibility = smoothstep(0.14, 0.55, openFactor);
           const petalNoise = petalNoiseTables[pIdx];
           const petalSpots = petalSpotTables[pIdx];
@@ -1628,12 +1738,14 @@
             const up = petalUProfile[iu];
             const u = up.u;
 
-            // Narrow basal claw -> broad shoulder -> pointed tip. Width is limited to
-            // 27% of the local radius, leaving a deliberate physical gap between
-            // neighbouring tepals instead of allowing their blades to merge.
+            // Narrow basal claw -> broad shoulder -> pointed tip. Same-whorl
+            // neighbours keep a small geometric clearance. The alternating whorl
+            // may overlap in projection because it occupies a separate depth plane.
             const arcDist = u * pLen;
             const rawHalfW = pMaxW * up.clawTaper * up.bladeCurve * up.tipAcuminate;
-            const halfW = Math.min(rawHalfW, arcDist * 0.27);
+            const sameWhorlCenterSpacing = 2 * arcDist * Math.sin(Math.PI / 3);
+            const sameWhorlClearance = Math.max(0, sameWhorlCenterSpacing * 0.5 - arcDist * 0.06);
+            const halfW = Math.min(rawHalfW, arcDist * 0.74, sameWhorlClearance);
 
             // Integrate the centreline as a tangent path. The first 63% stays relatively
             // straight with a slight upward/outward sweep; the final 37% turns
@@ -1687,7 +1799,7 @@
               const lx = petalRadial * cAz + zSpan * sAz;
               const lz = -petalRadial * sAz + zSpan * cAz;
               const y1 = yDist * cHP - lz * sHP;
-              const z1 = yDist * sHP + lz * cHP;
+              const z1 = yDist * sHP + (lz + petalLayerDepth) * cHP;
               const x2 = lx * cHR - y1 * sHR;
               const y2 = lx * sHR + y1 * cHR;
               const worldX = x2 * cHY + z1 * sHY + headOrigin.x;
@@ -2092,7 +2204,6 @@
       let ambienceSfxStarted = false;
       let letterMusicStarted = false;
       let letterMusicPending = false;
-      let letterMusicObserver = null;
 
       function startAmbienceSfx() {
         if (!hasAmbienceSfx || ambienceSfxStarted) return;
@@ -2131,22 +2242,28 @@
           letterMusicStarted = true;
           letterMusicPending = false;
           fadeInBackgroundMusic();
-          if (letterMusicObserver) letterMusicObserver.disconnect();
         }).catch((error) => {
           letterMusicPending = false;
           console.warn('Background music could not be started:', error);
         });
       }
 
-      // Start the BGM only after the letter actually enters the viewport.
-      // It remains playing if the reader scrolls back to the flower.
+      // Start BGM only after the reader has deliberately moved into the letter.
+      // The section begins directly after the full-screen stage, so IntersectionObserver
+      // can report it as intersecting at page load because of small viewport-height
+      // differences (especially on mobile). Require the section boundary to move
+      // clearly inside the viewport instead of treating a one-pixel edge as arrival.
+      function checkLetterMusicTrigger() {
+        if (!storyStarted || !hasBackgroundMusic || letterMusicStarted || letterMusicPending) return;
+        const entryLine = window.innerHeight * 0.84;
+        if (letterSection.getBoundingClientRect().top <= entryLine) {
+          startLetterMusic();
+        }
+      }
+
       if (hasBackgroundMusic) {
-        letterMusicObserver = new IntersectionObserver((entries) => {
-          if (storyStarted && entries.some((entry) => entry.isIntersecting)) {
-            startLetterMusic();
-          }
-        }, { threshold: 0.06 });
-        letterMusicObserver.observe(letterSection);
+        window.addEventListener('scroll', checkLetterMusicTrigger, { passive: true });
+        window.addEventListener('resize', checkLetterMusicTrigger, { passive: true });
       }
 
       function beginStory() {
@@ -2162,12 +2279,9 @@
         // The initial click is the user's explicit audio gesture.
         startAmbienceSfx();
 
-        // Covers the edge case where the reader has already scrolled to the letter
-        // before dismissing the opening prompt.
-        const letterRect = letterSection.getBoundingClientRect();
-        if (letterRect.top < window.innerHeight && letterRect.bottom > 0) {
-          startLetterMusic();
-        }
+        // If the visitor reached the letter before dismissing the opening prompt,
+        // start only when the same deliberate-entry threshold has been crossed.
+        checkLetterMusicTrigger();
       }
 
       readChoice.addEventListener('click', beginStory);
@@ -2248,39 +2362,98 @@
       // =========================================================================
       // 14. INTERACTIVE 3D POINTER ORBIT & SCROLL ZOOM
       // =========================================================================
+      const stagePointers = new Map();
+      let dragPointerId = null;
+      let pinchStartDistance = 0;
+      let pinchStartZoom = targetZoom;
+
+      function pointerDistance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
       stage.addEventListener('pointerdown', (e) => {
         if (e.target.closest('.scroll-cue')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        stagePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType });
+        stage.setPointerCapture(e.pointerId);
+
+        if (stagePointers.size >= 2) {
+          const pair = Array.from(stagePointers.values()).slice(0, 2);
+          pinchStartDistance = Math.max(1, pointerDistance(pair[0], pair[1]));
+          pinchStartZoom = targetZoom;
+          dragPointerId = null;
+          isDragging = false;
+          return;
+        }
+
         isDragging = true;
+        dragPointerId = e.pointerId;
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
-        stage.setPointerCapture(e.pointerId);
       });
 
       stage.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
+        const point = stagePointers.get(e.pointerId);
+        if (point) {
+          point.x = e.clientX;
+          point.y = e.clientY;
+        }
+
+        if (stagePointers.size >= 2) {
+          const pair = Array.from(stagePointers.values()).slice(0, 2);
+          const distance = pointerDistance(pair[0], pair[1]);
+          if (pinchStartDistance > 0) {
+            targetZoom = clamp(pinchStartZoom * distance / pinchStartDistance, 0.68, 1.65);
+            userAdjustedZoom = true;
+          }
+          return;
+        }
+
+        if (!isDragging || e.pointerId !== dragPointerId) return;
         const dx = e.clientX - lastPointerX;
         const dy = e.clientY - lastPointerY;
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
 
-        targetYaw += dx * 0.0065; // unrestricted orbit: complete 360° turns and beyond
-        targetPitch = clamp(targetPitch + dy * 0.0055, 0.00, 1.28); // look down from above; prevent underside/underwater orbit
+        targetYaw += dx * 0.0065;
+        targetPitch = clamp(targetPitch + dy * 0.0055, 0.00, 1.28);
       });
 
       function endPointerDrag(e) {
-        isDragging = false;
-        if (e && stage.hasPointerCapture(e.pointerId)) {
-          stage.releasePointerCapture(e.pointerId);
+        if (e) {
+          stagePointers.delete(e.pointerId);
+          if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+        }
+        if (stagePointers.size >= 2) {
+          const pair = Array.from(stagePointers.values()).slice(0, 2);
+          pinchStartDistance = Math.max(1, pointerDistance(pair[0], pair[1]));
+          pinchStartZoom = targetZoom;
+          isDragging = false;
+          dragPointerId = null;
+        } else if (stagePointers.size === 1) {
+          const remaining = Array.from(stagePointers.entries())[0];
+          dragPointerId = remaining[0];
+          lastPointerX = remaining[1].x;
+          lastPointerY = remaining[1].y;
+          isDragging = true;
+          pinchStartDistance = 0;
+        } else {
+          isDragging = false;
+          dragPointerId = null;
+          pinchStartDistance = 0;
         }
       }
       stage.addEventListener('pointerup', endPointerDrag);
       stage.addEventListener('pointercancel', endPointerDrag);
-      stage.addEventListener('lostpointercapture', () => { isDragging = false; });
+      stage.addEventListener('lostpointercapture', (e) => {
+        if (stagePointers.has(e.pointerId)) endPointerDrag(e);
+      });
 
       stage.addEventListener('wheel', (e) => {
         e.preventDefault();
         const zoomFactor = e.deltaY > 0 ? 0.93 : 1.07;
         targetZoom = clamp(targetZoom * zoomFactor, 0.68, 1.65);
+        userAdjustedZoom = true;
       }, { passive: false });
 
       // The letter remains part of the page, but wheel and mouse-drag input
